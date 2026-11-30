@@ -475,7 +475,7 @@
       <div class="photo-tools">
         <button class="btn tiny" id="btnClearPhotos">사진만 비우기</button>
         <button class="btn tiny danger" id="btnResetAll">작업 초기화</button>
-        <span class="note">올린 사진과 배치·문구는 이 브라우저(IndexedDB)에 자동 저장됩니다. 새로고침하거나 창을 닫았다 열어도 사진을 교체하거나 초기화하기 전까지 그대로 이어집니다.</span>
+        <span class="note" id="photoNote">올린 사진은 모든 템플릿이 함께 쓰고, <b>위치·확대는 템플릿(1~5번)마다 따로</b> 기억됩니다. 지금은 <b>T1</b> 배치를 조정 중입니다. 사진·배치·문구는 이 브라우저(IndexedDB)에 자동 저장되어 새로고침해도 그대로 이어집니다.</span>
       </div>
     </section>
 
@@ -595,7 +595,7 @@
           1. 위에서 템플릿을 고릅니다.<br>
           2. <b>카드 비율</b>에서 1:1(1080×1080) 또는 4:5(1080×1350)를 고릅니다.<br>
           3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다.<br>
-          4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다.<br>
+          4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다. <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
           5. 2분할 부위 강조형은 <b>창 위치</b>로 부위를 잡고 <b>창 크기(가로 폭·세로 높이 따로)</b>·<b>창 안 사진</b>으로 맞춥니다(창은 전·후 따로). 눈매를 보여줄 때는 <b>눈매 위치</b>를 누르면 가로 1.50× · 세로 0.55×의 납작한 가로 창이 됩니다.<br>
           6. 지사명과 문구를 고친 뒤 <b>PNG 저장</b>을 누릅니다. 하단의 <b>이로우라 뉴로아로마 안면비대칭</b>은 본사 고정 문구라 수정·해제되지 않습니다.
         </span></div>
@@ -631,9 +631,8 @@ const DEFAULT = {
       lead:'턱선 아래 볼륨이 무너지면 얼굴 전체가 무거워 보입니다. 관리 후 가장 먼저 달라지는 지점입니다.',
       p1:'턱 끝의 긴장', d1:'이를 악무는 습관이 턱 근육을 굵게 만듭니다.',
       p2:'볼의 처짐', d2:'볼륨이 아래로 내려오면 얼굴 폭이 넓어 보입니다.',
-      p3:'목선의 굵기', d3:'목 앞쪽 근육이 긴장하면 턱선 경계가 흐려집니다.'},
-  tr:{ b:{zoom:1,x:0,y:0}, a:{zoom:1,x:0,y:0},
-       s1:{zoom:1,x:0,y:0}, s2:{zoom:1,x:0,y:0}, s3:{zoom:1,x:0,y:0}, main:{zoom:1,x:0,y:0} }
+      p3:'목선의 굵기', d3:'목 앞쪽 근육이 긴장하면 턱선 경계가 흐려집니다.'}
+  /* tr(사진 배치)은 템플릿 정보(SLOT_META)를 알고 나서 아래에서 만든다 */
 };
 
 const TEMPLATES = [
@@ -651,6 +650,21 @@ const SLOT_META = {
   T4:[{k:'s1',n:'1번째 컷',s:'관리전'},{k:'s2',n:'2번째 컷',s:'3회차'},{k:'s3',n:'3번째 컷',s:'7회차'}],
   T5:[{k:'main',n:'메인 사진',s:'원형 크롭'}]
 };
+
+/* 사진 원본(Blob)은 모든 템플릿이 함께 쓰고,
+   위치·확대·회전 값(tr)은 템플릿마다 완전히 따로 둔다.
+   → 1번에서 사진을 옮겨도 3번·2번 사진은 그대로다. */
+const SLOT_KEYS = ['b', 'a', 's1', 's2', 's3', 'main'];
+const TR_ZERO = ()=> ({zoom:1, x:0, y:0});
+function blankTr(){
+  const out = {};
+  TEMPLATES.forEach(t=>{
+    out[t.id] = {};
+    (SLOT_META[t.id] || []).forEach(m=>{ out[t.id][m.k] = TR_ZERO(); });
+  });
+  return out;
+}
+DEFAULT.tr = blankTr();
 
 const BASE_W = 1080;
 let W = 1080, H = 1080;   // 카드 비율에 따라 render()에서 바뀐다 (1:1 1080×1080 · 4:5 1080×1350)
@@ -786,12 +800,40 @@ function loadState(){
   return base;
 }
 
-/* 예전 저장값을 현재 구조로 옮긴다(전후 공용 T3 값, 고정 부위 모드) */
+/* 예전 저장값을 현재 구조로 옮긴다(템플릿 공용 사진 배치, 전후 공용 T3 값, 고정 부위 모드) */
 function migrate(saved){
   if(!saved || typeof saved !== 'object') return;
+  const num = (v, d)=> (typeof v === 'number' && isFinite(v)) ? v : d;
+
+  /* 사진 배치: 예전에는 state.tr = {b:{…}, a:{…}} 한 벌이었고 이 값 하나를 T1·T2·T3가 같이 썼다.
+     지금은 템플릿마다 따로다. 예전 값은 템플릿마다 같은 값으로 복사해 두어
+     지금까지 맞춰둔 구도가 사라지지 않게 한다(그 뒤로는 서로 영향을 주지 않는다). */
+  const tr = saved.tr;
+  if(tr && typeof tr === 'object'){
+    const isPerTpl = TEMPLATES.some(t=> tr[t.id] && typeof tr[t.id] === 'object');
+    if(!isPerTpl){
+      const legacy = {};
+      SLOT_KEYS.forEach(k=>{
+        const v = tr[k];
+        if(v && typeof v === 'object' && ('zoom' in v || 'x' in v || 'y' in v)){
+          legacy[k] = {zoom:num(v.zoom, 1), x:num(v.x, 0), y:num(v.y, 0)};
+        }
+      });
+      if(Object.keys(legacy).length){
+        saved.tr = blankTr();
+        TEMPLATES.forEach(t=>{
+          (SLOT_META[t.id] || []).forEach(m=>{
+            if(legacy[m.k]) saved.tr[t.id][m.k] = Object.assign({}, legacy[m.k]);
+          });
+        });
+      } else {
+        saved.tr = blankTr();
+      }
+    }
+  }
+
   const t3 = saved.T3;
   if(t3 && typeof t3 === 'object'){
-    const num = (v, d)=> (typeof v === 'number' && isFinite(v)) ? v : d;
     const hasLegacy = ['zoom','fx','fy','size'].some(k=> k in t3);
     if(hasLegacy && (!t3.eb || !t3.ea)){
       const sz = num(t3.size, 1);
@@ -830,12 +872,22 @@ function sanitize(st){
     v = (typeof v === 'number' && isFinite(v)) ? v : d;
     return Math.min(hi, Math.max(lo, v));
   };
-  if(!st.tr || typeof st.tr !== 'object') st.tr = {};
-  ['b','a','s1','s2','s3','main'].forEach(k=>{
-    if(!st.tr[k] || typeof st.tr[k] !== 'object') st.tr[k] = {};
-    st.tr[k].zoom = clamp(st.tr[k].zoom, 1, 6, 1);
-    st.tr[k].x = clamp(st.tr[k].x, -700, 700, 0);
-    st.tr[k].y = clamp(st.tr[k].y, -700, 700, 0);
+  // 사진 배치 — 템플릿별로 따로 다듬는다(없는 칸은 기본값으로 채움)
+  if(!st.tr || typeof st.tr !== 'object') st.tr = blankTr();
+  Object.keys(st.tr).forEach(id=>{
+    if(!TEMPLATES.some(t=> t.id === id)) delete st.tr[id];
+  });
+  TEMPLATES.forEach(t=>{
+    if(!st.tr[t.id] || typeof st.tr[t.id] !== 'object') st.tr[t.id] = {};
+    const bag = st.tr[t.id];
+    const keys = (SLOT_META[t.id] || []).map(m=> m.k);
+    Object.keys(bag).forEach(k=>{ if(keys.indexOf(k) < 0) delete bag[k]; });
+    keys.forEach(k=>{
+      if(!bag[k] || typeof bag[k] !== 'object') bag[k] = TR_ZERO();
+      bag[k].zoom = clamp(bag[k].zoom, 1, 6, 1);
+      bag[k].x = clamp(bag[k].x, -700, 700, 0);
+      bag[k].y = clamp(bag[k].y, -700, 700, 0);
+    });
   });
   if(!st.T3 || typeof st.T3 !== 'object') st.T3 = JSON.parse(JSON.stringify(DEFAULT.T3));
   ['eb','ea'].forEach(k=>{
@@ -876,6 +928,36 @@ function setPath(path, val){
   for(let i=0;i<parts.length-1;i++){ o = o[parts[i]]; }
   o[parts[parts.length-1]] = val;
 }
+
+/* ── 템플릿별 사진 배치 ── */
+function trBag(tpl){
+  const id = tpl || state.template;
+  if(!state.tr || typeof state.tr !== 'object') state.tr = blankTr();
+  if(!state.tr[id] || typeof state.tr[id] !== 'object') state.tr[id] = {};
+  return state.tr[id];
+}
+/* 읽기 전용 조회 — 없는 칸은 기본값(1배·이동 없음)으로 본다 */
+function trGet(key, tpl){
+  const bag = state.tr && state.tr[tpl || state.template];
+  const v = bag && bag[key];
+  return (v && typeof v === 'object') ? v : {zoom:1, x:0, y:0};
+}
+/* 이 템플릿의 이 칸 배치를 직접 고칠 때 */
+function trSlot(key, tpl){
+  const bag = trBag(tpl);
+  if(!bag[key] || typeof bag[key] !== 'object') bag[key] = {zoom:1, x:0, y:0};
+  return bag[key];
+}
+/* 배치 되돌리기 — 이 템플릿만(all=false) 또는 그 사진을 쓰는 모든 템플릿.
+   객체를 새로 만들지 않고 값만 바꿔, 화면의 슬라이더 참조가 끊기지 않게 한다. */
+function trReset(key, all){
+  const bags = all ? TEMPLATES.map(t=> state.tr && state.tr[t.id]).filter(Boolean) : [trBag()];
+  bags.forEach(bag=>{
+    if(!bag[key] || typeof bag[key] !== 'object') return;
+    bag[key].zoom = 1; bag[key].x = 0; bag[key].y = 0;
+  });
+}
+function trResetAll(){ state.tr = blankTr(); }
 
 /* ══════════════ 캔버스 헬퍼 ══════════════ */
 function rr(c,x,y,w,h,r){
@@ -932,7 +1014,7 @@ function cut(c, text, maxW){
 function drawSlot(c, key, x, y, w, h, opt){
   opt = opt || {};
   const img = images[key];
-  const t = state.tr[key] || {zoom:1,x:0,y:0};
+  const t = trGet(key);
   c.save();
   if(opt.round){
     c.beginPath(); c.arc(x+w/2, y+h/2, Math.min(w,h)/2, 0, Math.PI*2); c.clip();
@@ -1274,7 +1356,7 @@ function drawT3(c, S){
 
 function emphasisCrop(c, S, key, x, w){
   const img = images[key];
-  const s = state.tr[key] || {zoom:1,x:0,y:0};
+  const s = trGet(key);                          // 지금 이 템플릿(T3)의 사진 배치만 쓴다
   const e = (key === 'b' ? S.eb : S.ea) || {};   // 관리전·관리후 각각의 강조 설정
   const zoomFactor = (e.zoom || 1);
   const wMul = (typeof e.w === 'number' && isFinite(e.w)) ? e.w : (typeof e.size === 'number' && isFinite(e.size) ? e.size : 1);
@@ -1502,6 +1584,13 @@ function syncVisibility(){
   document.getElementById('txtHint').textContent = state.template;
   const meta = SLOT_META[state.template];
   document.getElementById('slotHint').textContent = meta.length + '컷';
+  /* 사진 배치가 템플릿별로 따로 저장된다는 것을 현재 템플릿 이름으로 알린다 */
+  const now = TEMPLATES.filter(t=> t.id === state.template)[0];
+  const pn = document.getElementById('photoNote');
+  if(pn){
+    const label = state.template + (now ? ' ' + now.name : '');
+    pn.innerHTML = '올린 사진은 모든 템플릿이 함께 쓰고, <b>위치·확대는 템플릿(1~5번)마다 따로</b> 기억됩니다. 지금은 <b>' + label + '</b> 배치를 조정 중입니다. 사진·배치·문구는 이 브라우저(IndexedDB)에 자동 저장되어 새로고침해도 그대로 이어집니다.';
+  }
 }
 
 /* ══════════════ 슬롯 카드 ══════════════ */
@@ -1514,7 +1603,7 @@ function buildSlots(){
   selectedSlot = null;
 
   meta.forEach((m,i)=>{
-    const tr = state.tr[m.k] || (state.tr[m.k] = {zoom:1,x:0,y:0});
+    const tr = trSlot(m.k);            // 지금 템플릿의 배치값만 본다
     const card = document.createElement('div');
     card.className = 'slot';
     card.dataset.slot = m.k;
@@ -1552,10 +1641,10 @@ function buildSlots(){
     card.querySelector('.slot-del').addEventListener('click', (e)=>{
       e.stopPropagation();
       delete images[m.k];
-      state.tr[m.k] = {zoom:1,x:0,y:0};
+      trReset(m.k, true);              // 사진 자체를 지우므로 모든 템플릿에서 함께 빠진다
       photoDelete(m.k);
       buildSlots(); saveState(); render();
-      toast(m.n + ' 사진을 지웠습니다');
+      toast(m.n + ' 사진을 지웠습니다 · 사진은 템플릿 공통이라 모두에서 빠집니다');
     });
 
     card.querySelectorAll('[data-slot-range]').forEach(inp=>{
@@ -1566,7 +1655,7 @@ function buildSlots(){
         out.textContent = kind === 'zoom' ? v.toFixed(2) + '×' : Math.round(v) + 'px';
       };
       inp.addEventListener('input', ()=>{
-        state.tr[m.k][kind] = parseFloat(inp.value);
+        tr[kind] = parseFloat(inp.value);   // 지금 템플릿의 배치만 바뀐다
         fmt(); saveState(); render();
       });
       fmt();
@@ -1596,7 +1685,7 @@ function loadImage(file, key){
     const img = new Image();
     img.onload = ()=>{
       images[key] = img;
-      state.tr[key] = {zoom:1, x:0, y:0};
+      trReset(key, true);   // 사진을 새로 넣었으니 이 사진의 배치는 모든 템플릿에서 새로 잡는다
       /* 사진 본체를 이 브라우저 안에 보관 — 다음에 열어도 이 작업이 그대로 이어진다 */
       photoSave(key, file, {name:file.name || '', type:file.type || '', w:img.naturalWidth, h:img.naturalHeight})
         .then(ok=>{ if(!ok) toast('사진은 화면에만 있으며 보관소에 저장하지 못했습니다. 저장 공간을 확인해 주세요.'); });
@@ -1760,7 +1849,7 @@ document.getElementById('btnResetAll').addEventListener('click', ()=> resetWork(
 document.getElementById('btnClearPhotos').addEventListener('click', ()=>{
   if(!confirm('올린 사진과 사진 배치만 지울까요? (문구·템플릿은 그대로 둡니다)')) return;
   Object.keys(images).forEach(k=> delete images[k]);
-  PHOTO_KEYS.forEach(k=>{ state.tr[k] = {zoom:1,x:0,y:0}; });
+  trResetAll();
   photoClear();
   saveState(); buildSlots(); render();
   toast('사진만 비웠습니다 · 문구와 템플릿은 그대로입니다');
@@ -1851,6 +1940,8 @@ window.addEventListener('load', ()=> render());
 /* 테스트용 핸들 (헤드리스 검증) */
 window.__editor = {
   state: ()=> state,
+  tr: ()=> JSON.parse(JSON.stringify(state.tr)),
+  getTr: (key, tpl)=> JSON.parse(JSON.stringify(trGet(key, tpl))),
   render,
   exportDataURL: ()=>{ exporting = true; render(); const u = cv.toDataURL('image/png'); exporting = false; render(); return u; },
   setTemplate: (t)=>{ state.template = t; syncTabs(); syncVisibility(); buildSlots(); render(); },
