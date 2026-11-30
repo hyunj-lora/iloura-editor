@@ -331,7 +331,7 @@
     </div>
     <p class="stage-hint">
       <span class="dot"></span>
-      <span>사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다. PNG 저장 시 가이드선은 빠지고, 워터마크는 설정대로 들어갑니다.</span>
+      <span>사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다. PNG 저장 시 가이드선은 빠지고, 사진 위에는 어떤 문구도 올라가지 않습니다.</span>
     </p>
   </section>
 
@@ -364,16 +364,12 @@
         <div class="field">
           <label for="i-branch">하단 지사명 / 표기</label>
           <input type="text" id="i-branch" data-bind="branch" placeholder="ILOURA · 이로우라">
-          <span class="note">본사 고정 문구 바로 아래 줄에 들어갑니다. 중앙 워터마크에는 고정 문구가 찍힙니다.</span>
+          <span class="note">본사 고정 문구 바로 아래 줄에 들어갑니다. 사진 위에는 겹치지 않습니다.</span>
         </div>
         <div class="field">
           <label for="i-sub">하단 보조 문구</label>
           <input type="text" id="i-sub" data-bind="sub" placeholder="안면비대칭 · 정면">
         </div>
-        <label class="switch">
-          <span class="t">중앙 워터마크<span class="s">‘이로우라 뉴로아로마 안면비대칭’ 문구를 가운데에 반투명하게 겹칩니다</span></span>
-          <input type="checkbox" data-bind="watermark"><span class="sw"></span>
-        </label>
         <label class="switch">
           <span class="t">눈·턱 맞춤 가이드선<span class="s">편집 화면에만 보이고 저장 이미지에는 빠집니다</span></span>
           <input type="checkbox" data-bind="guides"><span class="sw"></span>
@@ -609,7 +605,6 @@ const DEFAULT = {
   ratio:'1:1',
   branch:'ILOURA · 이로우라',
   sub:'안면비대칭 · 정면',
-  watermark:true,
   guides:true,
   trustOn:true,
   trust:'이로우라는 사진·각도·크기 차이로 눈속임 하지 않습니다. 정확한 판독을 위해 크기만 맞춘 원본 이미지입니다.',
@@ -935,33 +930,6 @@ function drawTrust(c, dark){
   lines.forEach(l=>{ c.fillText(l, W/2, y); y += 31; });
   c.restore();
   return y - 8;
-}
-
-/* ── 중앙 워터마크 (본사 고정 문구) ── */
-function drawWatermark(c, dark){
-  if(!state.watermark) return;
-  c.save();
-  c.translate(W/2, H/2);
-  c.rotate(-Math.PI/9);
-  const main = COPYRIGHT;
-  const sub = (state.branch && state.branch.trim() && state.branch.trim() !== main) ? state.branch.trim() : '';
-  const measure = (t, size)=>{
-    c.font = '800 ' + size + 'px ' + FONT;
-    let w = 0; for(const ch of Array.from(t)) w += c.measureText(ch).width + size*0.06;
-    return w;
-  };
-  let fs = 84;
-  while(fs > 24 && measure(main, fs) > 900) fs -= 2;
-  c.fillStyle = dark ? 'rgba(255,255,255,.075)' : 'rgba(34,37,36,.058)';
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '800 ' + fs + 'px ' + FONT;
-  spaced(c, main, 0, sub ? -fs*0.34 : 0, fs*0.06, 'center');
-  if(sub){
-    const fs2 = Math.max(16, Math.round(fs*0.40));
-    c.font = '800 ' + fs2 + 'px ' + FONT;
-    spaced(c, sub, 0, fs*0.50, fs2*0.12, 'center');
-  }
-  c.restore();
 }
 
 /* ── 하단 푸터 (본사 고정 카피라이트 줄 + 지사명) ── */
@@ -1386,7 +1354,6 @@ function render(){
     ctx.fillStyle = '#9D4B37'; ctx.font = '500 24px ' + FONT; ctx.textAlign = 'center';
     ctx.fillText('렌더링 오류: ' + err.message, W/2, H/2);
   }
-  drawWatermark(ctx, t === 'T3');
   ctx.restore();
 }
 
