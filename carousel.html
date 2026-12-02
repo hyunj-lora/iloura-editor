@@ -161,6 +161,28 @@
   .upload:hover{border-color:var(--gold);background:#F8F5EC}
   .upload input{display:none}
 
+  /* ── 로라 사진 소스 ───────────────────── */
+  .src-pick{display:flex;flex-direction:column;gap:9px;padding-top:2px;border-top:1px solid #F0EDE6;margin-top:1px}
+  .src-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .src-head b{font-size:11.5px;font-weight:700;color:var(--green);letter-spacing:.02em}
+  .src-head span{font-size:10.5px;color:var(--muted)}
+  .src-group{display:flex;flex-direction:column;gap:6px}
+  .src-group .g{font-size:10px;font-weight:700;letter-spacing:.1em;color:#A79164}
+  .src-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .src-item{
+    border:1px solid var(--line);background:#FCFBF7;border-radius:8px;padding:0;overflow:hidden;
+    cursor:pointer;display:flex;flex-direction:column;text-align:left;min-width:0;
+  }
+  .src-item img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#EFECE3}
+  .src-item span{
+    font-size:9.5px;line-height:1.3;color:#5B625B;padding:4px 5px 5px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
+  }
+  .src-item:hover{border-color:var(--gold)}
+  .src-item.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+  .src-item.on span{color:var(--green);font-weight:700}
+  .src-item[disabled]{opacity:.5;cursor:progress}
+
   /* ── toast ─────────────────────────────── */
   #toast{
     position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);
@@ -362,6 +384,13 @@
           <span id="photoName">사진 올리기</span>
           <input type="file" id="filePhoto" accept="image/*">
         </label>
+        <div class="src-pick">
+          <div class="src-head">
+            <b>로라 사진 소스에서 고르기</b>
+            <span>눌러서 이 장 배경으로</span>
+          </div>
+          <div id="srcGrid"></div>
+        </div>
         <div class="range-row">
           <span class="note" style="min-width:34px">좌우</span>
           <input type="range" id="r-x" min="-50" max="50" step="1" value="0">
@@ -961,7 +990,7 @@ function serialize(){
       boxLabel: s.boxLabel, boxText: s.boxText,
       titleSize: s.titleSize || null, bodySize: s.bodySize || null,
       boxPos: s.boxPos || 'bottom', boxTone: s.boxTone || 'black',
-      photo: s.photo ? {id: s.photo.id, x: s.photo.x, y: s.photo.y, scale: s.photo.scale, blur: s.photo.blur} : null
+      photo: s.photo ? {id: s.photo.id, x: s.photo.x, y: s.photo.y, scale: s.photo.scale, blur: s.photo.blur, src: s.photo.src || null} : null
     }))
   });
 }
@@ -1137,6 +1166,7 @@ function syncFields(){
   document.getElementById('photoName').textContent = hasPhoto ? '사진 교체' : '사진 올리기';
   document.getElementById('photoEmpty').hidden = hasPhoto;
   document.getElementById('btnClearPhoto').hidden = !hasPhoto;
+  syncSrcActive();
   cv.classList.toggle('movable', hasPhoto && (s.layout === 'cover' || s.layout === 'band' || s.layout === 'story'));
 }
 
@@ -1297,6 +1327,124 @@ document.getElementById('filePhoto').addEventListener('change', async function()
   const ok = await photoPut({id: id, blob: f, name: f.name, savedAt: Date.now()});
   toast(ok ? '사진을 올렸습니다 · 끌어서 위치를 맞춰 보세요' : '사진을 올렸지만 보관소에 저장하지 못했습니다');
 });
+
+/* ── 로라 사진 소스 (저장소 assets/에 올려둔 사진) ────────── */
+const SRC_PHOTOS = [
+  {f:'book_01_obgyn',       g:'책장 · 전용서적', l:'산과학·부인과학'},
+  {f:'book_02_menopause',   g:'책장 · 전용서적', l:'폐경·정신의학'},
+  {f:'book_03_netter',      g:'책장 · 전용서적', l:'네터 전집'},
+  {f:'book_04_therapy',     g:'책장 · 전용서적', l:'운동치료·도수'},
+  {f:'book_05_pilates',     g:'책장 · 전용서적', l:'필라테스·근막경선'},
+  {f:'book_06_yoga',        g:'책장 · 전용서적', l:'요가·재활'},
+  {f:'book_07_anatomy',     g:'책장 · 전용서적', l:'해부학'},
+  {f:'book_08_fascia',      g:'책장 · 전용서적', l:'근막·바디마인드'},
+  {f:'class_01_lecture_space', g:'수업 · 공간', l:'수업 준비된 테이블'},
+  {f:'class_02_studio_screen', g:'수업 · 공간', l:'강의실 스크린'},
+  {f:'class_03_entrance',   g:'수업 · 공간', l:'아카데미 입구'},
+  {f:'class_04_blending',   g:'수업 · 공간', l:'블렌딩하는 손'},
+  {f:'class_05_products',   g:'수업 · 공간', l:'완성된 제품'}
+];
+const srcUrl = it => 'assets/' + it.f + '.jpg';
+const srcThumb = it => 'assets/thumbs/' + it.f + '.jpg';
+
+function buildSourceGrid(){
+  const host = document.getElementById('srcGrid');
+  if(!host) return;
+  host.innerHTML = '';
+  const groups = [];
+  SRC_PHOTOS.forEach(it=>{
+    let g = groups.find(x=> x.name === it.g);
+    if(!g){ g = {name: it.g, items: []}; groups.push(g); }
+    g.items.push(it);
+  });
+  groups.forEach(g=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'src-group';
+    const t = document.createElement('span');
+    t.className = 'g';
+    t.textContent = g.name;
+    wrap.appendChild(t);
+    const grid = document.createElement('div');
+    grid.className = 'src-grid';
+    g.items.forEach(it=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'src-item';
+      b.dataset.src = it.f;
+      b.setAttribute('aria-label', it.l + ' 사진을 이 장 배경으로');
+      const im = document.createElement('img');
+      im.src = srcThumb(it);
+      im.alt = it.l;
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      const sp = document.createElement('span');
+      sp.textContent = it.l;
+      b.appendChild(im);
+      b.appendChild(sp);
+      b.addEventListener('click', ()=> applySourcePhoto(it, b));
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    host.appendChild(wrap);
+  });
+  syncSrcActive();
+}
+
+function syncSrcActive(){
+  const s = slides[current];
+  const on = s && s.photo ? s.photo.src : null;
+  document.querySelectorAll('#srcGrid .src-item').forEach(b=>{
+    b.classList.toggle('on', !!on && b.dataset.src === on);
+  });
+}
+
+/* 같은 출처 사진을 blob으로 받아 온다. fetch가 막히면 <img>로 받아 캔버스로 옮긴다. */
+async function loadSourceBlob(it){
+  const url = srcUrl(it);
+  try{
+    const res = await fetch(url, {cache: 'force-cache'});
+    if(!res.ok) throw new Error('status ' + res.status);
+    return await res.blob();
+  }catch(e){
+    const im = await loadImage(url);
+    const cv = document.createElement('canvas');
+    cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    cv.getContext('2d').drawImage(im, 0, 0);
+    return await new Promise((resolve, reject)=>{
+      cv.toBlob(b=> b ? resolve(b) : reject(new Error('toBlob failed')), 'image/jpeg', 0.9);
+    });
+  }
+}
+
+async function applySourcePhoto(it, btn){
+  const s = slides[current];
+  if(!s) return;
+  if(btn && btn.disabled) return;
+  if(btn) btn.disabled = true;
+  try{
+    const blob = await loadSourceBlob(it);
+    const url = URL.createObjectURL(blob);
+    let img;
+    try{
+      img = await loadImage(url);
+    }catch(e){
+      URL.revokeObjectURL(url);
+      throw e;
+    }
+    const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    photos[id] = {img: img, url: url, blob: blob};
+    s.photo = {id: id, x: 0, y: 0, scale: 1, blur: s.layout === 'cover' ? 6 : 0, src: it.f};
+    bgCache.delete(s.id);
+    syncFields(); render(); saveNow();
+    const ok = await photoPut({id: id, blob: blob, name: it.f + '.jpg', savedAt: Date.now()});
+    syncSrcActive();
+    toast(ok ? '사진을 넣었습니다 · 끌어서 위치를 맞춰 보세요' : '사진을 넣었지만 보관소에 저장하지 못했습니다');
+  }catch(e){
+    toast('사진을 불러오지 못했습니다 · 인터넷 연결을 확인해 주세요');
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
 
 document.getElementById('btnClearPhoto').addEventListener('click', ()=>{
   const s = slides[current];
@@ -1658,6 +1806,7 @@ async function boot(){
 
   syncFields();
   syncChips();
+  buildSourceGrid();
   buildThumbs();
   render();
   saveNow();
@@ -1674,7 +1823,9 @@ window.__ilouraCarousel = {
   addSlide: ()=> document.getElementById('btnAdd').click(),
   go: i=> { current = i; selectSlide(); },
   exportAll: ()=> exportAll(),
-  exportCurrent: ()=> exportCurrent()
+  exportCurrent: ()=> exportCurrent(),
+  srcItems: ()=> SRC_PHOTOS.map(it=> it.f),
+  srcClick: i=> { const b = document.querySelectorAll('#srcGrid .src-item')[i]; if(b){ b.click(); return true; } return false; }
 };
 
 window.addEventListener('keydown', e=>{
