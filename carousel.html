@@ -264,6 +264,10 @@
           <button class="chip sw" data-theme="green"><span class="swatch" style="background:#1E3F35"></span>딥그린 배경</button>
           <button class="chip sw" data-theme="cream"><span class="swatch" style="background:#F7F5F0"></span>크림 배경</button>
         </div>
+        <div class="row2">
+          <button class="btn tiny" id="btnMoveLeft">◀ 앞 장과 순서 바꾸기</button>
+          <button class="btn tiny" id="btnMoveRight">뒷 장과 순서 바꾸기 ▶</button>
+        </div>
       </div>
     </section>
 
@@ -1245,6 +1249,20 @@ document.getElementById('btnDel').addEventListener('click', ()=>{
 
 document.getElementById('btnPrev').addEventListener('click', ()=>{ if(current > 0){ current--; selectSlide(); } });
 document.getElementById('btnNext').addEventListener('click', ()=>{ if(current < slides.length - 1){ current++; selectSlide(); } });
+
+/* 장 순서 바꾸기 */
+function moveSlide(dir){
+  const j = current + dir;
+  if(j < 0 || j >= slides.length) return;
+  const moved = slides.splice(current, 1)[0];
+  slides.splice(j, 0, moved);
+  current = j;
+  selectSlide();
+  toast(dir < 0 ? '앞 장과 순서를 바꿨습니다 · 페이지 번호도 다시 매겼습니다'
+                : '뒷 장과 순서를 바꿨습니다 · 페이지 번호도 다시 매겼습니다');
+}
+document.getElementById('btnMoveLeft').addEventListener('click', ()=> moveSlide(-1));
+document.getElementById('btnMoveRight').addEventListener('click', ()=> moveSlide(1));
 
 /* 미리보기 끌기 — 사진 위치 */
 (function(){
