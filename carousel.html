@@ -490,19 +490,30 @@ function fit(c, text, o){
   const weight = o.weight || 400;
   const lhRatio = o.lh || 1.6;
   const maxW = o.maxW, maxH = Math.max(20, o.maxH || 1000);
-  let s = o.size, res = null;
-  for(; s > (o.minSize || 13); s -= 1){
+  const floor = o.minSize || 13;
+  const paras = String(text == null ? '' : text).split('\n').filter(p=> p.trim()).length;
+  /* 한두 글자만 남는 줄이 생기면 12px 안에서 줄여 없앤다(줄바꿈만으로는 못 피하는 경우) */
+  const orphanLimit = o.size - 12;
+  const isOrphan = lines=> lines.length > paras && lines.some(l=> l.trim() && l.trim().length <= 2);
+  let s = o.size, res = null, firstFit = null;
+  for(; s > floor; s -= 1){
     setFont(c, s, weight);
     const lines = wrapText(c, text, maxW);
-    if(lines.length * s * lhRatio <= maxH){ res = {size:s, weight:weight, lh:s*lhRatio, lines:lines}; break; }
+    if(lines.length * s * lhRatio <= maxH){
+      const cand = {size:s, weight:weight, lh:s*lhRatio, lines:lines};
+      if(!firstFit) firstFit = cand;
+      if(!isOrphan(lines)){ res = cand; break; }
+      if(s <= orphanLimit){ res = firstFit; break; }
+      continue;
+    }
   }
+  if(!res) res = firstFit;
   if(!res){
-    s = o.minSize || 13;
+    s = floor;
     setFont(c, s, weight);
     res = {size:s, weight:weight, lh:s*lhRatio, lines:wrapText(c, text, maxW)};
   }
   if(o.report){
-    const paras = String(text == null ? '' : text).split('\n').filter(p=> p.trim()).length;
     const vis = res.lines.filter(l=> l.trim());
     if(vis.length > paras && vis.some(l=> l.trim().length <= 2)) drawWarn[o.report + 'Orphan'] = true;
     if(res.lines.length * res.lh > maxH + 2) drawWarn[o.report + 'Over'] = true;
@@ -665,7 +676,7 @@ function drawCover(c, s, th, page){
 
   const tSize = titleSizeOf(s);
   const noteSize = Math.max(24, Math.round(tSize * 0.46));
-  const noteB = s.note ? fit(c, s.note, {weight:400, size:noteSize, maxW:CW, maxH:200, minSize:17, lh:1.6}) : null;
+  const noteB = s.note ? fit(c, s.note, {weight:500, size:noteSize, maxW:CW, maxH:200, minSize:17, lh:1.6}) : null;
   const noteH = blockH(noteB);
   const hasPhoto = !!photoImg(s);
   let ruleY = 1098 - noteH - 28;
