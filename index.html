@@ -53,6 +53,8 @@
   .brand-txt b{font-size:14px;letter-spacing:.16em;font-weight:700;color:var(--teal)}
   .brand-txt span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .actions{display:flex;align-items:center;gap:8px}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .navlink{color:#1D5450;border-color:#D8D3C8}
 
   .btn{
     border:1px solid var(--line);background:var(--paper);color:var(--ink);
@@ -292,6 +294,7 @@
     .mark{width:30px;height:30px;flex-basis:30px;font-size:15px;border-radius:8px}
     .btn.ghost{padding:9px 11px;font-size:12px}
     .btn.primary{padding:10px 13px;font-size:12px}
+    .navlink{padding:8px 9px;font-size:11px}
     main{padding:12px 10px}
     .stage-hint{font-size:10.5px}
     .sec-head{padding:12px 13px}
@@ -321,6 +324,7 @@
     </div>
   </div>
   <div class="actions">
+    <a class="btn ghost navlink" href="carousel.html" title="카드뉴스 캐러셀 편집기로 이동">캐러셀 편집기</a>
     <button class="btn ghost" id="btnReset" title="문구와 사진 배치를 처음 상태로">초기화</button>
     <button class="btn primary" id="btnSave">1080×1080 PNG 저장</button>
   </div>
