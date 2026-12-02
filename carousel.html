@@ -265,6 +265,24 @@
     </section>
 
     <section class="sec">
+      <div class="sec-head"><h2>글자 크기</h2><span class="hint2">이 장에만</span></div>
+      <div class="sec-body">
+        <div class="range-row">
+          <span class="note" style="min-width:34px">제목</span>
+          <input type="range" id="r-ts" min="32" max="96" step="1" value="58">
+          <output id="o-ts">58</output>
+        </div>
+        <div class="range-row" id="rowBodySize">
+          <span class="note" style="min-width:34px">본문</span>
+          <input type="range" id="r-bs" min="16" max="52" step="1" value="28">
+          <output id="o-bs">28</output>
+        </div>
+        <button class="btn tiny" id="btnFontReset" style="align-self:flex-start">기본 크기로</button>
+        <span class="note">피드는 작은 화면으로 보이니 제목·본문을 기본값보다 크게 잡아도 좋습니다.</span>
+      </div>
+    </section>
+
+    <section class="sec">
       <div class="sec-head"><h2>상단 라벨</h2><span class="hint2">비우면 표시 안 됨</span></div>
       <div class="sec-body">
         <div class="field">
@@ -576,21 +594,29 @@ function footer(c, th, page){
 
 function drawNote(c, s, th){
   if(!s.note) return;
-  hline(c, X0, X0 + 48, 1040, C.gold, 2);
-  const b = fit(c, s.note, {weight:600, size:23, maxW:CW, maxH:110, minSize:16, lh:1.62});
-  drawBlock(c, b, X0, 1070, th.noteColor, -0.4);
+  hline(c, X0, X0 + 48, 1036, C.gold, 2);
+  const b = fit(c, s.note, {weight:600, size:Math.max(22, Math.round(bodySizeOf(s) * 0.96)), maxW:CW, maxH:118, minSize:17, lh:1.55});
+  drawBlock(c, b, X0, 1068, th.noteColor, -0.4);
 }
+
+/* 글자 크기 — 슬라이드별 지정값, 없으면 레이아웃 기본값 */
+function baseTitleSize(layout){ return layout === 'cover' ? 64 : 58; }
+function baseBodySize(layout){ return layout === 'cover' ? 28 : 28; }
+function titleSizeOf(s){ return s.titleSize || baseTitleSize(s.layout); }
+function bodySizeOf(s){ return s.bodySize || baseBodySize(s.layout); }
 
 /* ── layouts ──────────────────────────────────────────────── */
 function drawCover(c, s, th, page){
   if(s.label) put(c, X0, 78, s.label, {size:17, weight:500, color:th.coy, tracking:3.8});
   if(s.swipe) put(c, X1, 82, s.swipe, {size:15, weight:500, color:th.coy2, tracking:2.6, align:'right'});
 
-  const noteB = s.note ? fit(c, s.note, {weight:400, size:24, maxW:CW, maxH:190, minSize:16, lh:1.62}) : null;
+  const tSize = titleSizeOf(s);
+  const noteSize = Math.max(21, Math.round(tSize * 0.43));
+  const noteB = s.note ? fit(c, s.note, {weight:400, size:noteSize, maxW:CW, maxH:200, minSize:17, lh:1.6}) : null;
   const noteH = blockH(noteB);
   const hasPhoto = !!photoImg(s);
   let ruleY = 1098 - noteH - 28;
-  let tb = fit(c, s.title, {weight:700, size:52, maxW:CW, maxH:Math.max(150, ruleY - 46 - 300), minSize:28, lh:1.33});
+  let tb = fit(c, s.title, {weight:700, size:tSize, maxW:CW, maxH:Math.max(160, ruleY - 46 - 300), minSize:30, lh:1.3});
   let titleTop = ruleY - 38 - blockH(tb);
 
   /* 사진이 없는 표지는 제목 블록을 화면 가운데로 모아 텍스트 표지로 읽히게 한다 */
@@ -613,14 +639,14 @@ function drawBand(c, s, th, page){
   const bh = Math.round(H * 0.35);
   if(s.label) put(c, X0, bh + 50, s.label, {size:17, weight:500, color:th.label, tracking:3.6});
   let y = bh + 92;
-  const tb = fit(c, s.title, {weight:700, size:46, maxW:CW, maxH:230, minSize:28, lh:1.4});
+  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:250, minSize:30, lh:1.34});
   y = drawBlock(c, tb, X0, y, th.title, -1.2);
   y += 20;
   hline(c, X0, X1, y, th.hair);
   y += 36;
   const noteH = s.note ? 112 : 0;
   if(s.body){
-    const bb = fit(c, s.body, {weight:400, size:22, maxW:CW, maxH:Math.max(60, 1000 - noteH - y), minSize:13, lh:1.72});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1000 - noteH - y), minSize:14, lh:1.62});
     drawBlock(c, bb, X0, y, th.body, -0.2);
   }
   drawNote(c, s, th);
@@ -632,7 +658,7 @@ function typoHeader(c, s, th){
   hline(c, X0, X1, 170, th.hair);
   c.fillStyle = C.gold;
   c.fillRect(X0, 262, 11, 11);
-  const tb = fit(c, s.title, {weight:700, size:46, maxW:CW, maxH:290, minSize:28, lh:1.4});
+  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:290, minSize:30, lh:1.34});
   let y = drawBlock(c, tb, X0, 298, th.title, -1.2);
   y += 24;
   hline(c, X0, X0 + 64, y, C.gold, 3);
@@ -643,7 +669,7 @@ function drawTypo(c, s, th, page){
   const y0 = typoHeader(c, s, th);
   const noteH = s.note ? 118 : 0;
   if(s.body){
-    const bb = fit(c, s.body, {weight:400, size:23, maxW:CW, maxH:Math.max(60, 1002 - noteH - y0), minSize:13, lh:1.66});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1002 - noteH - y0), minSize:14, lh:1.6});
     drawBlock(c, bb, X0, y0, th.body, -0.2);
   }
   drawNote(c, s, th);
@@ -653,7 +679,7 @@ function drawTypo(c, s, th, page){
 function drawBox(c, s, th, page){
   const y0 = typoHeader(c, s, th);
   const boxPadX = 34, boxPadY = 28;
-  let bt = s.boxText ? fit(c, s.boxText, {weight:600, size:22, maxW:CW - boxPadX * 2, maxH:200, minSize:16, lh:1.5}) : null;
+  let bt = s.boxText ? fit(c, s.boxText, {weight:600, size:Math.round(bodySizeOf(s) * 0.92), maxW:CW - boxPadX * 2, maxH:200, minSize:17, lh:1.45}) : null;
   let boxH = Math.max(104, boxPadY * 2 + (s.boxLabel ? 26 : 0) + (bt ? blockH(bt) : 0));
   const noteH = s.note ? 118 : 0;
   const limit = 1018 - noteH;
@@ -662,7 +688,7 @@ function drawBox(c, s, th, page){
 
   if(s.body){
     const avail = Math.max(60, boxTop - 34 - y0);
-    const bb = fit(c, s.body, {weight:400, size:23, maxW:CW, maxH:avail, minSize:13, lh:1.66});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:avail, minSize:14, lh:1.6});
     bodyEnd = drawBlock(c, bb, X0, y0, th.body, -0.2);
     /* 본문에 이어 붙일 자리가 있으면 그 자리에, 아니면 하단 고정 */
     const natural = bodyEnd + 36;
@@ -676,7 +702,7 @@ function drawBox(c, s, th, page){
   c.fillRect(X0, t, 4, boxH);
   let ty = t + 24;
   if(s.boxLabel){
-    put(c, X0 + boxPadX, ty, s.boxLabel, {size:15, weight:500, color:th.boxLabel, tracking:1.8});
+    put(c, X0 + boxPadX, ty, s.boxLabel, {size:17, weight:500, color:th.boxLabel, tracking:1.8});
     ty += 26;
   }
   if(bt) drawBlock(c, bt, X0 + boxPadX, ty + 2, th.boxText, -0.3);
@@ -793,6 +819,7 @@ function newSlide(o){
     label: '', swipe: '',
     title: '', body: '', note: '',
     boxLabel: '', boxText: '',
+    titleSize: null, bodySize: null,
     photo: null
   }, o || {});
 }
@@ -810,6 +837,7 @@ function serialize(){
       label: s.label, swipe: s.swipe,
       title: s.title, body: s.body, note: s.note,
       boxLabel: s.boxLabel, boxText: s.boxText,
+      titleSize: s.titleSize || null, bodySize: s.bodySize || null,
       photo: s.photo ? {id: s.photo.id, x: s.photo.x, y: s.photo.y, scale: s.photo.scale, blur: s.photo.blur} : null
     }))
   });
@@ -956,6 +984,12 @@ function syncFields(){
   cnt('cntBody', s.body);
   cnt('cntNote', s.note);
 
+  /* 글자 크기 — 지정값이 없으면 레이아웃 기본값 */
+  setRange('r-ts', titleSizeOf(s));
+  setRange('r-bs', bodySizeOf(s));
+  const bodyRow = document.getElementById('rowBodySize');
+  if(bodyRow) bodyRow.hidden = (s.layout === 'cover');
+
   const hasPhoto = !!(s.photo && s.photo.id);
   const p = s.photo || {x:0, y:0, scale:1, blur:0};
   setRange('r-x', p.x); setRange('r-y', p.y);
@@ -972,7 +1006,11 @@ function setRange(id, v){
   if(!el) return;
   if(document.activeElement !== el) el.value = v;
   const out = document.getElementById('o-' + id.split('-')[1]);
-  if(out) out.textContent = (id === 'r-s') ? v + '%' : (id === 'r-b' ? String(v) : v + '%');
+  if(!out) return;
+  if(id === 'r-s') out.textContent = v + '%';
+  else if(id === 'r-b') out.textContent = String(v);
+  else if(id === 'r-ts' || id === 'r-bs') out.textContent = v + 'px';
+  else out.textContent = v + '%';
 }
 
 function buildThumbs(){
@@ -1110,6 +1148,29 @@ document.getElementById('btnClearPhoto').addEventListener('click', ()=>{
   bgCache.delete(s.id);
   syncFields(); render(); saveNow();
   toast('이 장의 사진을 비웠습니다');
+});
+
+/* 글자 크기 슬라이더 */
+document.getElementById('r-ts').addEventListener('input', function(){
+  const s = slides[current];
+  if(!s) return;
+  s.titleSize = parseInt(this.value, 10);
+  setRange('r-ts', s.titleSize);
+  render(); saveNow();
+});
+document.getElementById('r-bs').addEventListener('input', function(){
+  const s = slides[current];
+  if(!s) return;
+  s.bodySize = parseInt(this.value, 10);
+  setRange('r-bs', s.bodySize);
+  render(); saveNow();
+});
+document.getElementById('btnFontReset').addEventListener('click', ()=>{
+  const s = slides[current];
+  if(!s) return;
+  s.titleSize = null; s.bodySize = null;
+  syncFields(); render(); saveNow();
+  toast('이 장의 글자를 기본 크기로 되돌렸습니다');
 });
 
 /* 슬라이드 관리 */
