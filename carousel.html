@@ -278,6 +278,7 @@
           <output id="o-bs">28</output>
         </div>
         <button class="btn tiny" id="btnFontReset" style="align-self:flex-start">기본 크기로</button>
+        <span class="note" id="fontWarn" hidden style="color:#9D4B37;font-weight:600"></span>
         <span class="note">피드는 작은 화면으로 보이니 제목·본문을 기본값보다 크게 잡아도 좋습니다.</span>
       </div>
     </section>
@@ -459,15 +460,24 @@ function fit(c, text, o){
   const weight = o.weight || 400;
   const lhRatio = o.lh || 1.6;
   const maxW = o.maxW, maxH = Math.max(20, o.maxH || 1000);
-  let s = o.size;
+  let s = o.size, res = null;
   for(; s > (o.minSize || 13); s -= 1){
     setFont(c, s, weight);
     const lines = wrapText(c, text, maxW);
-    if(lines.length * s * lhRatio <= maxH) return {size:s, weight:weight, lh:s*lhRatio, lines:lines};
+    if(lines.length * s * lhRatio <= maxH){ res = {size:s, weight:weight, lh:s*lhRatio, lines:lines}; break; }
   }
-  s = o.minSize || 13;
-  setFont(c, s, weight);
-  return {size:s, weight:weight, lh:s*lhRatio, lines:wrapText(c, text, maxW)};
+  if(!res){
+    s = o.minSize || 13;
+    setFont(c, s, weight);
+    res = {size:s, weight:weight, lh:s*lhRatio, lines:wrapText(c, text, maxW)};
+  }
+  if(o.report){
+    const paras = String(text == null ? '' : text).split('\n').filter(p=> p.trim()).length;
+    const vis = res.lines.filter(l=> l.trim());
+    if(vis.length > paras && vis.some(l=> l.trim().length <= 2)) drawWarn[o.report + 'Orphan'] = true;
+    if(res.lines.length * res.lh > maxH + 2) drawWarn[o.report + 'Over'] = true;
+  }
+  return res;
 }
 
 function blockH(b){ return b ? b.lines.length * b.lh : 0; }
@@ -526,6 +536,7 @@ function hexA(hex, a){
 
 /* ── background cache ─────────────────────────────────────── */
 const bgCache = new Map();
+let drawWarn = {};
 function bgKey(s){
   const p = s.photo;
   return [s.layout, s.theme, p && p.id, p && p.x, p && p.y, p && p.scale, p && p.blur].join('|');
@@ -616,7 +627,7 @@ function drawCover(c, s, th, page){
   const noteH = blockH(noteB);
   const hasPhoto = !!photoImg(s);
   let ruleY = 1098 - noteH - 28;
-  let tb = fit(c, s.title, {weight:700, size:tSize, maxW:CW, maxH:Math.max(160, ruleY - 46 - 300), minSize:30, lh:1.3});
+  let tb = fit(c, s.title, {weight:700, size:tSize, maxW:CW, maxH:Math.max(160, ruleY - 46 - 300), minSize:30, lh:1.3, report:'title'});
   let titleTop = ruleY - 38 - blockH(tb);
 
   /* 사진이 없는 표지는 제목 블록을 화면 가운데로 모아 텍스트 표지로 읽히게 한다 */
@@ -639,14 +650,14 @@ function drawBand(c, s, th, page){
   const bh = Math.round(H * 0.35);
   if(s.label) put(c, X0, bh + 50, s.label, {size:17, weight:500, color:th.label, tracking:3.6});
   let y = bh + 92;
-  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:250, minSize:30, lh:1.34});
+  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:250, minSize:30, lh:1.34, report:'title'});
   y = drawBlock(c, tb, X0, y, th.title, -1.2);
   y += 20;
   hline(c, X0, X1, y, th.hair);
   y += 36;
   const noteH = s.note ? 112 : 0;
   if(s.body){
-    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1000 - noteH - y), minSize:14, lh:1.62});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1000 - noteH - y), minSize:14, lh:1.62, report:'body'});
     drawBlock(c, bb, X0, y, th.body, -0.2);
   }
   drawNote(c, s, th);
@@ -658,7 +669,7 @@ function typoHeader(c, s, th){
   hline(c, X0, X1, 170, th.hair);
   c.fillStyle = C.gold;
   c.fillRect(X0, 262, 11, 11);
-  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:290, minSize:30, lh:1.34});
+  const tb = fit(c, s.title, {weight:700, size:titleSizeOf(s), maxW:CW, maxH:290, minSize:30, lh:1.34, report:'title'});
   let y = drawBlock(c, tb, X0, 298, th.title, -1.2);
   y += 24;
   hline(c, X0, X0 + 64, y, C.gold, 3);
@@ -669,7 +680,7 @@ function drawTypo(c, s, th, page){
   const y0 = typoHeader(c, s, th);
   const noteH = s.note ? 118 : 0;
   if(s.body){
-    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1002 - noteH - y0), minSize:14, lh:1.6});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:Math.max(60, 1002 - noteH - y0), minSize:14, lh:1.6, report:'body'});
     drawBlock(c, bb, X0, y0, th.body, -0.2);
   }
   drawNote(c, s, th);
@@ -688,7 +699,7 @@ function drawBox(c, s, th, page){
 
   if(s.body){
     const avail = Math.max(60, boxTop - 34 - y0);
-    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:avail, minSize:14, lh:1.6});
+    const bb = fit(c, s.body, {weight:400, size:bodySizeOf(s), maxW:CW, maxH:avail, minSize:14, lh:1.6, report:'body'});
     bodyEnd = drawBlock(c, bb, X0, y0, th.body, -0.2);
     /* 본문에 이어 붙일 자리가 있으면 그 자리에, 아니면 하단 고정 */
     const natural = bodyEnd + 36;
@@ -744,7 +755,9 @@ function render(){
     }
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(bgCache.get(s.id).canvas, 0, 0);
+    drawWarn = {};
     paintText(ctx, s, current, slides.length);
+    syncFontWarn();
     syncChrome();
   });
 }
@@ -854,6 +867,19 @@ function saveNow(){
 function setSaved(txt){
   const el = document.getElementById('saveState');
   if(el) el.textContent = txt;
+}
+
+function syncFontWarn(){
+  const el = document.getElementById('fontWarn');
+  if(!el) return;
+  let msg = '';
+  if(drawWarn.titleOver || drawWarn.bodyOver){
+    msg = '글자가 카드 아래로 넘칩니다 · 크기를 줄이거나 글자를 나눠 주세요';
+  } else if(drawWarn.titleOrphan){
+    msg = '제목 줄이 한두 글자만 남았습니다 · 제목 크기를 조금 줄이거나 줄을 직접 나눠 주세요';
+  }
+  el.textContent = msg;
+  el.hidden = !msg;
 }
 
 /* ══════════════════════════════════════════════════════════════
