@@ -583,10 +583,17 @@ function drawCover(c, s, th, page){
 
   const noteB = s.note ? fit(c, s.note, {weight:400, size:24, maxW:CW, maxH:190, minSize:16, lh:1.62}) : null;
   const noteH = blockH(noteB);
-  const ruleY = 1098 - noteH - 28;
-  const tb = fit(c, s.title, {weight:700, size:52, maxW:CW, maxH:Math.max(150, ruleY - 46 - 300), minSize:28, lh:1.33});
-  const titleH = blockH(tb);
-  const titleTop = ruleY - 38 - titleH;
+  const hasPhoto = !!photoImg(s);
+  let ruleY = 1098 - noteH - 28;
+  let tb = fit(c, s.title, {weight:700, size:52, maxW:CW, maxH:Math.max(150, ruleY - 46 - 300), minSize:28, lh:1.33});
+  let titleTop = ruleY - 38 - blockH(tb);
+
+  /* 사진이 없는 표지는 제목 블록을 화면 가운데로 모아 텍스트 표지로 읽히게 한다 */
+  if(!hasPhoto){
+    const contentH = blockH(tb) + (noteB ? 38 + noteH : 0);
+    titleTop = Math.max(300, Math.round((H - contentH) / 2) - 30);
+    ruleY = titleTop + blockH(tb) + 38;
+  }
 
   c.fillStyle = C.gold;
   c.fillRect(X0, titleTop - 38, 48, 3);
