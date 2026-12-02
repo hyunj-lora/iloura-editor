@@ -651,12 +651,15 @@ function drawBox(c, s, th, page){
   const noteH = s.note ? 118 : 0;
   const limit = 1018 - noteH;
   let boxTop = limit - boxH;
+  let bodyEnd = y0;
 
   if(s.body){
     const avail = Math.max(60, boxTop - 34 - y0);
     const bb = fit(c, s.body, {weight:400, size:23, maxW:CW, maxH:avail, minSize:13, lh:1.66});
-    const used = drawBlock(c, bb, X0, y0, th.body, -0.2);
-    if(used + 30 > boxTop) boxTop = Math.min(limit - boxH, used + 26);
+    bodyEnd = drawBlock(c, bb, X0, y0, th.body, -0.2);
+    /* 본문에 이어 붙일 자리가 있으면 그 자리에, 아니면 하단 고정 */
+    const natural = bodyEnd + 36;
+    boxTop = (natural + boxH <= limit) ? natural : Math.min(limit - boxH, natural);
   }
 
   const t = Math.max(boxTop, y0 + 40);
