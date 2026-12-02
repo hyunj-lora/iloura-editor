@@ -875,8 +875,8 @@ function syncFontWarn(){
   let msg = '';
   if(drawWarn.titleOver || drawWarn.bodyOver){
     msg = '글자가 카드 아래로 넘칩니다 · 크기를 줄이거나 글자를 나눠 주세요';
-  } else if(drawWarn.titleOrphan){
-    msg = '제목 줄이 한두 글자만 남았습니다 · 제목 크기를 조금 줄이거나 줄을 직접 나눠 주세요';
+  } else if(drawWarn.titleOrphan || drawWarn.bodyOrphan){
+    msg = '줄 끝에 한두 글자만 남았습니다 · 크기를 조금 줄이거나 줄을 직접 나눠 주세요';
   }
   el.textContent = msg;
   el.hidden = !msg;
