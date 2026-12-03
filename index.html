@@ -380,7 +380,6 @@
     </div>
   </div>
   <div class="actions">
-    <a class="btn ghost navlink" href="carousel.html" title="카드뉴스 캐러셀 편집기로 이동">캐러셀 편집기</a>
     <button class="btn ghost" id="btnReset" title="문구와 사진 배치를 처음 상태로">초기화</button>
     <button class="btn primary" id="btnSave">1080×1080 PNG 저장</button>
   </div>
@@ -1318,36 +1317,51 @@ function drawFooter(c, dark, yLine, yText){
 /* ── 가이드선 ── */
 function drawGuides(c, x, y, w, h, round){
   if(!state.guides || exporting) return;
+  const S = Math.min(w, h);
+  /* 휴대폰 미리보기(카드 1080 → 화면 300px)에서도 보이도록 사진 크기에 맞춰 굵기를 잡는다 */
+  const lw = Math.max(3.2, Math.min(6, S * 0.0105));
+  const halo = lw + Math.max(2.6, lw * 0.85);
   c.save();
   if(round){ c.beginPath(); c.arc(x+w/2,y+h/2,Math.min(w,h)/2 - 2,0,Math.PI*2); c.clip(); }
   else { c.beginPath(); c.rect(x,y,w,h); c.clip(); }
 
+  /* 밝은 사진·어두운 사진 어디서나 선이 보이도록 흰 테두리를 먼저 깔고 그 위에 색선 */
+  const line = (x1,y1,x2,y2, color, dash)=>{
+    c.setLineDash([]);
+    c.strokeStyle = 'rgba(255,255,255,.92)';
+    c.lineWidth = halo;
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+    c.setLineDash(dash);
+    c.strokeStyle = color;
+    c.lineWidth = lw;
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  };
+
   const eyeY = y + h*0.385, chinY = y + h*0.715;
-  c.setLineDash([9,7]); c.lineWidth = 1.6;
-  c.strokeStyle = 'rgba(29,84,80,.55)';
-  c.beginPath(); c.moveTo(x, eyeY); c.lineTo(x+w, eyeY); c.stroke();
-  c.strokeStyle = 'rgba(157,75,55,.55)';
-  c.beginPath(); c.moveTo(x, chinY); c.lineTo(x+w, chinY); c.stroke();
-  c.strokeStyle = 'rgba(29,84,80,.40)';
-  c.beginPath(); c.moveTo(x+w/2, y); c.lineTo(x+w/2, y+h); c.stroke();
+  const dash = [Math.max(10, lw*3), Math.max(7, lw*2)];
+  line(x, eyeY, x+w, eyeY, '#1D5450', dash);            // 눈 가로선
+  line(x, chinY, x+w, chinY, '#9D4B37', dash);          // 턱 가로선
+  line(x+w/2, y, x+w/2, y+h, 'rgba(29,84,80,.85)', dash); // 중앙 세로선
   c.setLineDash([]);
 
   c.restore();
 
   // 라벨은 클립 밖에서 그려 원형 슬롯에서도 잘리지 않게
-  const fs = Math.max(10, Math.round(Math.min(w,h)*0.028));
+  const fs = Math.max(13, Math.round(Math.min(w,h)*0.030));
   c.save();
-  c.font = '600 ' + fs + 'px ' + FONT;
+  c.font = '700 ' + fs + 'px ' + FONT;
   const tag = (t, tx, ty, bg)=>{
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    const tw = c.measureText(t).width + fs*0.9;
+    rr(c, tx-tw-1, ty-fs*1.5-1, tw+2, fs*2.0+2, 4); c.fill();
     c.fillStyle = bg;
-    const tw = c.measureText(t).width + 10;
-    rr(c, tx-tw, ty-fs*1.45, tw, fs*1.9, 3); c.fill();
+    rr(c, tx-tw, ty-fs*1.5, tw, fs*2.0, 4); c.fill();
     c.fillStyle = '#fff'; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
-    c.fillText(t, tx-5, ty - fs*0.15);
+    c.fillText(t, tx-fs*0.45, ty + fs*0.34);
   };
-  const tagX = round ? x + w - 26 : x + w - 6;
-  tag('눈', tagX, eyeY, 'rgba(29,84,80,.65)');
-  tag('턱', tagX, chinY, 'rgba(157,75,55,.65)');
+  const tagX = round ? x + w - 26 : x + w - 8;
+  tag('눈', tagX, eyeY, '#1D5450');
+  tag('턱', tagX, chinY, '#9D4B37');
   c.restore();
 }
 
@@ -1471,7 +1485,6 @@ function drawT3(c, S){
   [[0,'b','b'], [halfW+6,'a','a']].forEach(([x, key, tone])=>{
     drawSlot(c, key, x, 0, halfW, H, {gray:true, tone:tone, hideCaption:true});
     emphasisCrop(c, S, key, x, halfW);
-    drawGuides(c, x, 0, halfW, H);
   });
 
   // 중앙 구분선
@@ -1493,6 +1506,10 @@ function drawT3(c, S){
   const gb = c.createLinearGradient(0,scrimTop,0,H);
   gb.addColorStop(0,'rgba(10,15,14,0)'); gb.addColorStop(.55,'rgba(10,15,14,.62)'); gb.addColorStop(1,'rgba(10,15,14,.86)');
   c.fillStyle = gb; c.fillRect(0,scrimTop,W,H-scrimTop);
+
+  /* 가이드선은 사진·스크림 위에 — 사진이 어두워도, 하단 스크림에 덮여도 묻히지 않게 */
+  drawGuides(c, 0, 0, halfW, H);
+  drawGuides(c, halfW + 6, 0, halfW, H);
 
   c.save();
   c.font = '700 44px ' + FONT; c.fillStyle = '#F9F8F5'; c.textAlign = 'left';

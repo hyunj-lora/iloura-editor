@@ -5,7 +5,7 @@
 - **비포·애프터 카드 편집기** — https://hyunj-lora.github.io/iloura-editor/ (`index.html`)
 - **카드뉴스 캐러셀 편집기** — https://hyunj-lora.github.io/iloura-editor/carousel.html (`carousel.html`)
 
-두 편집기는 상단 헤더의 `캐러셀 편집기` / `비포·애프터` 링크로 서로 오갑니다. 저장 공간(IndexedDB)은 서로 다릅니다.
+비포·애프터 카드 편집기 화면에는 캐러셀 편집기로 가는 링크를 두지 않습니다(지사에서 잘못 눌러 넘어가지 않도록). 캐러셀은 위 주소를 직접 열어 씁니다. 두 편집기의 저장 공간(IndexedDB)은 서로 다릅니다.
 
 ## 카드뉴스 캐러셀 편집기 (`carousel.html`)
 
