@@ -221,6 +221,27 @@
   .photo-tools .btn.danger:hover{background:rgba(157,75,55,.06);border-color:#D8BFB4}
   .photo-tools .note{flex:1 1 100%;font-size:10.5px;color:var(--muted);line-height:1.5;margin:1px 0 0}
 
+  /* 좌우(회차) 사진 조건 복사 */
+  .copy-zone{padding:0 15px 14px;display:flex;flex-direction:column;gap:10px}
+  .copy-box{
+    display:flex;flex-direction:column;gap:8px;
+    border:1px dashed #D5D0C7;border-radius:11px;background:#FBFAF7;padding:11px 11px 10px;
+  }
+  .copy-box .copy-head{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--terra)}
+  .copy-row{display:flex;gap:7px}
+  .copy-btn{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;
+    border:1px solid #BFCFCB;background:rgba(29,84,80,.06);color:var(--teal);
+    border-radius:9px;padding:9px 5px;font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+    cursor:pointer;white-space:nowrap;transition:background .15s ease, transform .12s ease, border-color .15s;
+  }
+  .copy-btn:hover{background:rgba(29,84,80,.12);border-color:var(--teal)}
+  .copy-btn:active{transform:translateY(1px);background:rgba(29,84,80,.18)}
+  .copy-btn .ar{font-weight:700;opacity:.7}
+  .copy-box .switch{padding:0;gap:9px}
+  .copy-box .switch .t{font-size:11.5px;font-weight:600;color:#4A514C}
+  .copy-box .note{font-size:10.5px;color:var(--muted);line-height:1.45;margin:0}
+
   .rng{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:8px}
   .rng.wide{grid-template-columns:70px 1fr 46px}
   .rng label{font-size:11px;color:#7A7F7A;font-weight:500;white-space:nowrap}
@@ -476,6 +497,29 @@
     <section class="sec">
       <div class="sec-head"><h2>사진</h2><span class="hint" id="slotHint">2컷</span></div>
       <div class="sec-body tight" id="slots"></div>
+      <div class="copy-zone" data-tpl="T1 T2 T3 T4">
+        <div class="copy-box" data-tpl="T1 T2 T3">
+          <div class="copy-head">사진 확대·위치 좌우 복사</div>
+          <div class="copy-row">
+            <button class="copy-btn" data-copy-slot="b:a" title="관리전 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
+            <button class="copy-btn" data-copy-slot="a:b" title="관리후 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+          </div>
+          <label class="switch" data-tpl="T3">
+            <span class="t">부위 강조 창(돋보기)도 함께<span class="s">창 위치·창 크기·창 안 사진 확대까지</span></span>
+            <input type="checkbox" id="copyEmphToo" checked><span class="sw"></span>
+          </label>
+          <p class="note">확대·좌우·상하 값을 반대쪽 칸에 같은 값으로 넣습니다. 복사한 뒤에도 칸마다 따로 고칠 수 있습니다.</p>
+        </div>
+        <div class="copy-box" data-tpl="T4">
+          <div class="copy-head">사진 확대·위치 회차 복사</div>
+          <div class="copy-row">
+            <button class="copy-btn" data-copy-slot="s1:s2" title="1번째 컷의 확대·좌우·상하 값을 2번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 2</button>
+            <button class="copy-btn" data-copy-slot="s2:s3" title="2번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">2 <span class="ar">→</span> 3</button>
+            <button class="copy-btn" data-copy-slot="s1:s3" title="1번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 3</button>
+          </div>
+          <p class="note">앞 회차에서 맞춘 확대·위치를 뒤 회차에 같은 값으로 넣습니다.</p>
+        </div>
+      </div>
       <div class="photo-tools">
         <button class="btn tiny" id="btnClearPhotos">사진만 비우기</button>
         <button class="btn tiny danger" id="btnResetAll">작업 초기화</button>
@@ -538,7 +582,7 @@
             <div class="rng"><label>확대</label><input type="range" min="1" max="5" step="0.01" data-bind="T3.eb.zoom" data-fmt="x"><output></output></div>
             <div class="rng"><label>사진 좌우</label><input type="range" min="-400" max="400" step="1" data-bind="T3.eb.ox" data-fmt="px"><output></output></div>
             <div class="rng"><label>사진 상하</label><input type="range" min="-400" max="400" step="1" data-bind="T3.eb.oy" data-fmt="px"><output></output></div>
-            <div class="chip-row"><button class="chip" data-copy-emph="b">이 값을 관리후에 복사 →</button></div>
+            <div class="chip-row"><button class="chip" data-copy-emph="b">강조 창만 관리후에 복사 →</button></div>
           </div>
         </details>
 
@@ -562,7 +606,7 @@
             <div class="rng"><label>확대</label><input type="range" min="1" max="5" step="0.01" data-bind="T3.ea.zoom" data-fmt="x"><output></output></div>
             <div class="rng"><label>사진 좌우</label><input type="range" min="-400" max="400" step="1" data-bind="T3.ea.ox" data-fmt="px"><output></output></div>
             <div class="rng"><label>사진 상하</label><input type="range" min="-400" max="400" step="1" data-bind="T3.ea.oy" data-fmt="px"><output></output></div>
-            <div class="chip-row"><button class="chip" data-copy-emph="a">이 값을 관리전에 복사 →</button></div>
+            <div class="chip-row"><button class="chip" data-copy-emph="a">강조 창만 관리전에 복사 →</button></div>
           </div>
         </details>
       </div>
@@ -601,7 +645,8 @@
           3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다.<br>
           4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다. <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
           5. 2분할 부위 강조형은 <b>창 위치</b>로 부위를 잡고 <b>창 크기(가로 폭·세로 높이 따로)</b>·<b>창 안 사진</b>으로 맞춥니다(창은 전·후 따로). 눈매를 보여줄 때는 <b>눈매 위치</b>를 누르면 가로 1.50× · 세로 0.55×의 납작한 가로 창이 됩니다.<br>
-          6. 지사명과 문구를 고친 뒤 <b>PNG 저장</b>을 누릅니다. 하단의 <b>이로우라 뉴로아로마 안면비대칭</b>은 본사 고정 문구라 수정·해제되지 않습니다.
+          6. 좌우를 같은 확대·위치로 맞추려면 사진 영역의 <b>관리전 → 관리후</b>(또는 <b>관리후 → 관리전</b>) 버튼을 한 번 누릅니다. 부위 강조형은 돋보기 창까지 함께 복사되고(원치 않으면 체크를 끕니다), 3분할형은 <b>1 → 2</b>·<b>2 → 3</b>으로 앞 회차 값을 뒤 회차에 넣습니다.<br>
+          7. 지사명과 문구를 고친 뒤 <b>PNG 저장</b>을 누릅니다. 하단의 <b>이로우라 뉴로아로마 안면비대칭</b>은 본사 고정 문구라 수정·해제되지 않습니다.
         </span></div>
         <div class="field"><span class="note">문구·지사명과 <b>올린 사진·배치</b>가 이 브라우저에 자동 저장됩니다. 새로고침하거나 창을 닫았다 열어도, 사진을 새로 교체하거나 <b>작업 초기화</b>를 누르기 전까지 이전 작업이 그대로 복원됩니다.</span></div>
       </div>
@@ -1758,6 +1803,65 @@ function syncChips(){
     btn.classList.toggle('on', getPath(btn.dataset.chip) === btn.dataset.value);
   });
 }
+
+/* ══════════════ 좌우(회차) 사진 조건 복사 ══════════════ */
+/* 지금 보고 있는 템플릿 안에서만 사진 배치(확대·좌우·상하)를 옮긴다.
+   객체를 새로 만들지 않고 값만 바꿔, 화면의 슬라이더 참조가 끊기지 않게 한다. */
+function copySlotTr(from, to){
+  const bag = trBag();
+  const src = bag[from], dst = bag[to];
+  if(!src || !dst || typeof src !== 'object') return false;
+  dst.zoom = (typeof src.zoom === 'number' && isFinite(src.zoom)) ? src.zoom : 1;
+  dst.x = (typeof src.x === 'number' && isFinite(src.x)) ? src.x : 0;
+  dst.y = (typeof src.y === 'number' && isFinite(src.y)) ? src.y : 0;
+  return true;
+}
+/* 슬롯 카드를 다시 그리지 않고 슬라이더 값만 바꿔준다(펼쳐둔 칸이 접히지 않게) */
+function refreshSlotSliders(){
+  slotsEl.querySelectorAll('.slot').forEach(card=>{
+    const t = trGet(card.dataset.slot);
+    card.querySelectorAll('[data-slot-range]').forEach(inp=>{
+      const kind = inp.dataset.slotRange;
+      const v = parseFloat(t[kind]);
+      if(!isFinite(v)) return;
+      inp.value = v;
+      const out = inp.parentElement.querySelector('output');
+      if(out) out.textContent = kind === 'zoom' ? v.toFixed(2) + '×' : Math.round(v) + 'px';
+    });
+  });
+}
+document.querySelectorAll('[data-copy-slot]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const pair = String(btn.dataset.copySlot || '').split(':');
+    const from = pair[0], to = pair[1];
+    if(!from || !to || !copySlotTr(from, to)){
+      toast('복사할 사진 칸을 찾지 못했습니다');
+      return;
+    }
+    const meta = SLOT_META[state.template] || [];
+    const nameOf = (k)=>{
+      const m = meta.filter(x=> x.k === k)[0];
+      return m ? m.n : k;
+    };
+
+    /* T3(2분할 부위강조)는 돋보기 창 조건까지 같이 옮긴다 — 체크를 빼면 사진 조건만 */
+    let withEmph = false;
+    const map = {b:'eb', a:'ea'};
+    if(state.template === 'T3' && map[from] && map[to]){
+      const cb = document.getElementById('copyEmphToo');
+      if(!cb || cb.checked){
+        state.T3[map[to]] = Object.assign({}, state.T3[map[from]]);
+        withEmph = true;
+      }
+    }
+
+    applyStateToInputs();
+    refreshSlotSliders();
+    saveState(); render();
+    toast(nameOf(from) + ' 사진 배치를 ' + nameOf(to) + '에 복사했습니다'
+      + (withEmph ? ' · 강조 창까지 같은 값' : ''));
+  });
+});
 
 /* T3 강조 영역: 관리전 ↔ 관리후 값 복사 */
 document.querySelectorAll('[data-copy-emph]').forEach(btn=>{
