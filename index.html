@@ -350,6 +350,8 @@
     .mark{width:30px;height:30px;flex-basis:30px;font-size:15px;border-radius:8px}
     .btn.ghost{padding:9px 11px;font-size:12px}
     .btn.primary{padding:10px 13px;font-size:12px}
+    /* 휴대폰에서는 저장 버튼에서 해상도 숫자를 빼서 상단바에 여유를 남긴다 */
+    .fs-full{display:none}
     .navlink{padding:8px 9px;font-size:11px}
     main{padding:12px 10px}
     .stage-hint{font-size:10.5px}
@@ -381,7 +383,7 @@
   </div>
   <div class="actions">
     <button class="btn ghost" id="btnReset" title="문구와 사진 배치를 처음 상태로">초기화</button>
-    <button class="btn primary" id="btnSave">1080×1080 PNG 저장</button>
+    <button class="btn primary" id="btnSave"><span class="fs-full">1080×1080 </span>PNG 저장</button>
   </div>
 </header>
 
@@ -1708,7 +1710,7 @@ function applyCanvasSize(){
   const badge = document.querySelector('.badge');
   if(badge) badge.textContent = W + ' × ' + H;
   const save = document.getElementById('btnSave');
-  if(save) save.textContent = W + '×' + H + ' PNG 저장';
+  if(save) save.innerHTML = '<span class="fs-full">' + W + '×' + H + ' </span>PNG 저장';
 }
 
 function render(){
