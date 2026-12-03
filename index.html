@@ -401,7 +401,7 @@
     </div>
     <p class="stage-hint">
       <span class="dot"></span>
-      <span>사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리·보관됩니다. 새 사진으로 교체하기 전까지 이전 작업이 자동으로 이어집니다. PNG 저장 시 가이드선은 빠지고, 사진 위에는 어떤 문구도 올라가지 않습니다.</span>
+      <span>사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리·보관됩니다. 새 사진으로 교체하기 전까지 이전 작업이 자동으로 이어집니다. 사진 위에는 어떤 문구도 올라가지 않습니다.</span>
     </p>
   </section>
 
@@ -441,7 +441,7 @@
           <input type="text" id="i-sub" data-bind="sub" placeholder="안면비대칭 · 정면">
         </div>
         <label class="switch">
-          <span class="t">눈·턱 맞춤 가이드선<span class="s">편집 화면에만 보이고 저장 이미지에는 빠집니다</span></span>
+          <span class="t">눈·턱 맞춤 가이드선<span class="s">켜두면 카드와 저장 이미지(PNG)에 눈·턱 가이드선이 함께 들어갑니다</span></span>
           <input type="checkbox" data-bind="guides"><span class="sw"></span>
         </label>
       </div>
@@ -705,7 +705,7 @@
           1. 위에서 템플릿을 고릅니다.<br>
           2. <b>카드 비율</b>에서 1:1(1080×1080) 또는 4:5(1080×1350)를 고릅니다.<br>
           3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다. 사진 칸의 <b>배지</b> 칸에 카드 위에 올릴 명칭(기본 <b>관리 전</b>·<b>관리 후</b>, 3분할은 <b>관리전·3회차·7회차</b>)을 직접 씨넣을 수 있습니다. 바꾸면 카드 위 배지가 바로 바뀌고, 비우면 배지가 숨으며, <b>↺</b>로 기본 명칭으로 돌아갑니다.<br>
-          4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다. <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
+          4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다(우측 <b>눈·턱 맞춤 가이드선</b>을 켜둔 상태면 저장한 PNG에도 선이 그대로 들어갑니다). <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
           5. 2분할 부위 강조형은 <b>창 위치</b>로 부위를 잡고 <b>창 크기(가로 폭·세로 높이 따로)</b>·<b>창 안 사진</b>으로 맞춥니다(창은 전·후 따로). 눈매를 보여줄 때는 <b>눈매 위치</b>를 누르면 가로 1.50× · 세로 0.55×의 납작한 가로 창이 됩니다.<br>
           6. 좌우를 같은 조건으로 맞추려면 사진 영역의 복사 버튼을 씁니다. 1·2번은 <b>관리전 → 관리후</b>(또는 <b>관리후 → 관리전</b>)로 배경 사진의 확대·위치를, 2분할 부위 강조형은 <b>전체</b>·<b>배경 사진</b>·<b>돋보기</b> 세 줄로 나뉘어 각각 또는 함께 복사됩니다. 3분할형은 <b>1 → 2</b>·<b>2 → 3</b>으로 앞 회차 값을 뒤 회차에 넣습니다.<br>
           6-1. 템플릿(1·2·3·4번)끼리도 조건을 같이 씁니다. 한 번 맞춘 뒤 <b>현재 사진 조건을 1·2·3·4번 전체에 적용</b>을 누르면 네 템플에 같은 확대·좌우·상하와 바꾼 배지 명칭이 들어가고, <b>가져오기</b> 버튼으로 다른 템플릿의 값을 이쪽으로만 가져올 수도 있습니다. 옮긴 뒤 각 템플릿에서 다시 미세조정하면 그 템플릿만 바뀝니다.<br>
@@ -1317,53 +1317,39 @@ function drawFooter(c, dark, yLine, yText){
 }
 
 /* ── 가이드선 ── */
-function drawGuides(c, x, y, w, h, round, vEnd){
-  if(!state.guides || exporting) return;
-  const S = Math.min(w, h);
-  /* 휴대폰 미리보기(카드 1080 → 화면 300px)에서도 보이도록 사진 크기에 맞춰 굵기를 잡는다 */
-  const lw = Math.max(3.2, Math.min(6, S * 0.0105));
-  const halo = lw + Math.max(2.2, lw * 0.7);
+function drawGuides(c, x, y, w, h, round){
+  /* 토글이 켜져 있으면 편집 화면과 PNG 저장 이미지에 똑같이 그린다 */
+  if(!state.guides) return;
   c.save();
   if(round){ c.beginPath(); c.arc(x+w/2,y+h/2,Math.min(w,h)/2 - 2,0,Math.PI*2); c.clip(); }
   else { c.beginPath(); c.rect(x,y,w,h); c.clip(); }
 
-  /* 밝은 사진·어두운 사진 어디서나 선이 보이도록 흰 테두리를 먼저 깔고 그 위에 색선 */
-  const line = (x1,y1,x2,y2, color, dash)=>{
-    c.setLineDash([]);
-    c.strokeStyle = 'rgba(255,255,255,.92)';
-    c.lineWidth = halo;
-    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
-    c.setLineDash(dash);
-    c.strokeStyle = color;
-    c.lineWidth = lw;
-    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
-  };
-
   const eyeY = y + h*0.385, chinY = y + h*0.715;
-  const dash = [Math.max(10, lw*3), Math.max(7, lw*2)];
-  line(x, eyeY, x+w, eyeY, '#1D5450', dash);            // 눈 가로선
-  line(x, chinY, x+w, chinY, '#9D4B37', dash);          // 턱 가로선
-  line(x+w/2, y, x+w/2, y + (vEnd || h), 'rgba(29,84,80,.85)', dash); // 중앙 세로선
+  c.setLineDash([9,7]); c.lineWidth = 1.6;
+  c.strokeStyle = 'rgba(29,84,80,.55)';
+  c.beginPath(); c.moveTo(x, eyeY); c.lineTo(x+w, eyeY); c.stroke();
+  c.strokeStyle = 'rgba(157,75,55,.55)';
+  c.beginPath(); c.moveTo(x, chinY); c.lineTo(x+w, chinY); c.stroke();
+  c.strokeStyle = 'rgba(29,84,80,.40)';
+  c.beginPath(); c.moveTo(x+w/2, y); c.lineTo(x+w/2, y+h); c.stroke();
   c.setLineDash([]);
 
   c.restore();
 
   // 라벨은 클립 밖에서 그려 원형 슬롯에서도 잘리지 않게
-  const fs = Math.max(13, Math.round(Math.min(w,h)*0.030));
+  const fs = Math.max(10, Math.round(Math.min(w,h)*0.028));
   c.save();
-  c.font = '700 ' + fs + 'px ' + FONT;
+  c.font = '600 ' + fs + 'px ' + FONT;
   const tag = (t, tx, ty, bg)=>{
-    c.fillStyle = 'rgba(255,255,255,.92)';
-    const tw = c.measureText(t).width + fs*0.9;
-    rr(c, tx-tw-1, ty-fs*1.5-1, tw+2, fs*2.0+2, 4); c.fill();
     c.fillStyle = bg;
-    rr(c, tx-tw, ty-fs*1.5, tw, fs*2.0, 4); c.fill();
+    const tw = c.measureText(t).width + 10;
+    rr(c, tx-tw, ty-fs*1.45, tw, fs*1.9, 3); c.fill();
     c.fillStyle = '#fff'; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
-    c.fillText(t, tx-fs*0.45, ty + fs*0.34);
+    c.fillText(t, tx-5, ty - fs*0.15);
   };
-  const tagX = round ? x + w - 26 : x + w - 8;
-  tag('눈', tagX, eyeY, '#1D5450');
-  tag('턱', tagX, chinY, '#9D4B37');
+  const tagX = round ? x + w - 26 : x + w - 6;
+  tag('눈', tagX, eyeY, 'rgba(29,84,80,.65)');
+  tag('턱', tagX, chinY, 'rgba(157,75,55,.65)');
   c.restore();
 }
 
@@ -1487,6 +1473,7 @@ function drawT3(c, S){
   [[0,'b','b'], [halfW+6,'a','a']].forEach(([x, key, tone])=>{
     drawSlot(c, key, x, 0, halfW, H, {gray:true, tone:tone, hideCaption:true});
     emphasisCrop(c, S, key, x, halfW);
+    drawGuides(c, x, 0, halfW, H);
   });
 
   // 중앙 구분선
@@ -1498,21 +1485,16 @@ function drawT3(c, S){
   gt.addColorStop(0,'rgba(10,14,13,.52)'); gt.addColorStop(1,'rgba(10,14,13,0)');
   c.fillStyle = gt; c.fillRect(0,0,W,230);
 
+  drawTrust(c, true);
+
+  pill(c, S.pb == null ? '' : S.pb, 34, 150, C.terra, '#FBF7F4', 20, halfW - 68);
+  pill(c, S.pa == null ? '' : S.pa, halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, halfW - 68);
+
   // 하단 스크림
   const scrimTop = Math.round(H*0.648);
   const gb = c.createLinearGradient(0,scrimTop,0,H);
   gb.addColorStop(0,'rgba(10,15,14,0)'); gb.addColorStop(.55,'rgba(10,15,14,.62)'); gb.addColorStop(1,'rgba(10,15,14,.86)');
   c.fillStyle = gb; c.fillRect(0,scrimTop,W,H-scrimTop);
-
-  /* 가이드선은 사진·스크림 위에 — 사진이 어두워도, 하단 스크림에 덮여도 묻히지 않게
-     세로선은 하관(턱) 아래까지만 그려 하단 제목과 겹치지 않게 한다 */
-  drawGuides(c, 0, 0, halfW, H, false, Math.round(H*0.755));
-  drawGuides(c, halfW + 6, 0, halfW, H, false, Math.round(H*0.755));
-
-  /* 가이드선이 신뢰 문구·배지 글자 위로 지나가지 않도록 글자는 가이드 뒤에 다시 올린다 */
-  drawTrust(c, true);
-  pill(c, S.pb == null ? '' : S.pb, 34, 150, C.terra, '#FBF7F4', 20, halfW - 68);
-  pill(c, S.pa == null ? '' : S.pa, halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, halfW - 68);
 
   c.save();
   c.font = '700 44px ' + FONT; c.fillStyle = '#F9F8F5'; c.textAlign = 'left';
