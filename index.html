@@ -1315,12 +1315,12 @@ function drawFooter(c, dark, yLine, yText){
 }
 
 /* ── 가이드선 ── */
-function drawGuides(c, x, y, w, h, round){
+function drawGuides(c, x, y, w, h, round, vEnd){
   if(!state.guides || exporting) return;
   const S = Math.min(w, h);
   /* 휴대폰 미리보기(카드 1080 → 화면 300px)에서도 보이도록 사진 크기에 맞춰 굵기를 잡는다 */
   const lw = Math.max(3.2, Math.min(6, S * 0.0105));
-  const halo = lw + Math.max(2.6, lw * 0.85);
+  const halo = lw + Math.max(2.2, lw * 0.7);
   c.save();
   if(round){ c.beginPath(); c.arc(x+w/2,y+h/2,Math.min(w,h)/2 - 2,0,Math.PI*2); c.clip(); }
   else { c.beginPath(); c.rect(x,y,w,h); c.clip(); }
@@ -1341,7 +1341,7 @@ function drawGuides(c, x, y, w, h, round){
   const dash = [Math.max(10, lw*3), Math.max(7, lw*2)];
   line(x, eyeY, x+w, eyeY, '#1D5450', dash);            // 눈 가로선
   line(x, chinY, x+w, chinY, '#9D4B37', dash);          // 턱 가로선
-  line(x+w/2, y, x+w/2, y+h, 'rgba(29,84,80,.85)', dash); // 중앙 세로선
+  line(x+w/2, y, x+w/2, y + (vEnd || h), 'rgba(29,84,80,.85)', dash); // 중앙 세로선
   c.setLineDash([]);
 
   c.restore();
@@ -1507,9 +1507,10 @@ function drawT3(c, S){
   gb.addColorStop(0,'rgba(10,15,14,0)'); gb.addColorStop(.55,'rgba(10,15,14,.62)'); gb.addColorStop(1,'rgba(10,15,14,.86)');
   c.fillStyle = gb; c.fillRect(0,scrimTop,W,H-scrimTop);
 
-  /* 가이드선은 사진·스크림 위에 — 사진이 어두워도, 하단 스크림에 덮여도 묻히지 않게 */
-  drawGuides(c, 0, 0, halfW, H);
-  drawGuides(c, halfW + 6, 0, halfW, H);
+  /* 가이드선은 사진·스크림 위에 — 사진이 어두워도, 하단 스크림에 덮여도 묻히지 않게
+     세로선은 하관(턱) 아래까지만 그려 하단 제목과 겹치지 않게 한다 */
+  drawGuides(c, 0, 0, halfW, H, false, Math.round(H*0.755));
+  drawGuides(c, halfW + 6, 0, halfW, H, false, Math.round(H*0.755));
 
   c.save();
   c.font = '700 44px ' + FONT; c.fillStyle = '#F9F8F5'; c.textAlign = 'left';
