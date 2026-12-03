@@ -198,6 +198,26 @@
   .slot-thumb .ph{font-size:9px;color:#A9ADA7;font-weight:600;letter-spacing:.04em}
   .slot-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#3B403D}
   .slot-name span{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+  .slot-name .nm{
+    display:block;font-size:12.5px;font-weight:700;color:#3B403D;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 사진 뱃지 명칭 입력란 (칸마다 하나) */
+  .slot-label{display:flex;align-items:center;gap:6px;padding:0 10px 10px}
+  .slot.sel .slot-label{padding-bottom:9px}
+  .slot-label .lb{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#A2A69F}
+  .slot-label input{
+    flex:1 1 auto;min-width:0;border:1px solid var(--line);background:#fff;color:#2C322F;
+    border-radius:7px;padding:5px 8px;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .slot-label input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(29,84,80,.07)}
+  .slot-label input::placeholder{color:#B7BBB5;font-weight:500}
+  .slot-label .rst{
+    flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#969B95;border-radius:7px;
+    font-size:11px;line-height:1;padding:5px 7px;cursor:pointer;
+  }
+  .slot-label .rst:hover{color:var(--teal);border-color:#BFCFCB;background:rgba(29,84,80,.05)}
   .file-btn{
     position:relative;overflow:hidden;border:1px solid var(--line);background:#fff;
     border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:600;color:var(--teal);cursor:pointer;
@@ -243,9 +263,19 @@
   .copy-btn.strong:hover{background:#194945;border-color:#194945}
   .copy-btn.strong:active{background:#163f3c}
   .copy-btn .ar{font-weight:700;opacity:.7}
+  .copy-btn .cp{min-width:0;max-width:41%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .copy-box .switch{padding:0;gap:9px}
   .copy-box .switch .t{font-size:11.5px;font-weight:600;color:#4A514C}
   .copy-box .note{font-size:10.5px;color:var(--muted);line-height:1.45;margin:0}
+
+  /* 템플릿 간 조건 공유 */
+  .tpl-sync{padding:0 15px 14px}
+  .copy-btn.wide{width:100%;padding:11px 10px;font-size:12px;letter-spacing:-.01em}
+  .tpl-import{display:flex;align-items:center;gap:7px}
+  .tpl-import .lb{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#7A7F7A;white-space:nowrap}
+  .tpl-import-row{display:flex;gap:6px;flex:1 1 auto;min-width:0}
+  .tpl-import-row .copy-btn{flex:1 1 0;padding:8px 4px;font-size:11px;overflow:hidden}
+  .tpl-import-row .copy-btn .tx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
 
   .rng{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:8px}
   .rng.wide{grid-template-columns:70px 1fr 46px}
@@ -443,8 +473,8 @@
             <div class="field"><label>제목 2줄</label><input type="text" data-bind="T1.t2"></div>
           </div>
           <div class="row2">
-            <div class="field"><label>Before 라벨</label><input type="text" data-bind="T1.pb"></div>
-            <div class="field"><label>After 라벨</label><input type="text" data-bind="T1.pa"></div>
+            <div class="field"><label>Before 배지 명칭</label><input type="text" data-bind="T1.pb" maxlength="24"></div>
+            <div class="field"><label>After 배지 명칭</label><input type="text" data-bind="T1.pa" maxlength="24"></div>
           </div>
         </div>
 
@@ -466,8 +496,8 @@
             <textarea data-bind="T3.title" rows="2"></textarea>
           </div>
           <div class="row2">
-            <div class="field"><label>Before 라벨</label><input type="text" data-bind="T3.pb"></div>
-            <div class="field"><label>After 라벨</label><input type="text" data-bind="T3.pa"></div>
+            <div class="field"><label>Before 배지 명칭</label><input type="text" data-bind="T3.pb" maxlength="24"></div>
+            <div class="field"><label>After 배지 명칭</label><input type="text" data-bind="T3.pa" maxlength="24"></div>
           </div>
         </div>
 
@@ -506,8 +536,8 @@
         <div class="copy-box" data-tpl="T1 T2">
           <div class="copy-head">사진 조건 복사</div>
           <div class="copy-row">
-            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
-            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다"><span class="cp" data-cp="from">관리전</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리후</span></button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다"><span class="cp" data-cp="from">관리후</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리전</span></button>
           </div>
           <p class="note">확대·좌우·상하 값을 반대쪽 칸에 같은 값으로 넣습니다. 복사한 뒤에도 칸마다 따로 고칠 수 있습니다.</p>
         </div>
@@ -515,18 +545,18 @@
           <div class="copy-head">좌우 조건 복사</div>
           <div class="copy-line">
             <span class="lb">전체</span>
-            <button class="copy-btn strong" data-copy-slot="b:a" data-copy-mode="all" title="관리전의 배경 사진과 돋보기 창 값을 모두 관리후에 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
-            <button class="copy-btn strong" data-copy-slot="a:b" data-copy-mode="all" title="관리후의 배경 사진과 돋보기 창 값을 모두 관리전에 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+            <button class="copy-btn strong" data-copy-slot="b:a" data-copy-mode="all" title="관리전의 배경 사진과 돋보기 창 값을 모두 관리후에 넣습니다"><span class="cp" data-cp="from">관리전</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리후</span></button>
+            <button class="copy-btn strong" data-copy-slot="a:b" data-copy-mode="all" title="관리후의 배경 사진과 돋보기 창 값을 모두 관리전에 넣습니다"><span class="cp" data-cp="from">관리후</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리전</span></button>
           </div>
           <div class="copy-line">
             <span class="lb">배경 사진</span>
-            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 배경 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
-            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 배경 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 배경 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다"><span class="cp" data-cp="from">관리전</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리후</span></button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 배경 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다"><span class="cp" data-cp="from">관리후</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리전</span></button>
           </div>
           <div class="copy-line">
             <span class="lb">돋보기</span>
-            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="emph" title="관리전 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
-            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="emph" title="관리후 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="emph" title="관리전 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리후에 그대로 넣습니다"><span class="cp" data-cp="from">관리전</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리후</span></button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="emph" title="관리후 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리전에 그대로 넣습니다"><span class="cp" data-cp="from">관리후</span> <span class="ar">→</span> <span class="cp" data-cp="to">관리전</span></button>
           </div>
           <p class="note"><b>전체</b>는 배경 사진(확대·위치)과 돋보기 창(위치·창 크기·창 안 사진 확대)을 함께 넣습니다. 한쪽만 맞출 때는 아래 두 줄의 버튼을 씁니다.</p>
         </div>
@@ -538,6 +568,17 @@
             <button class="copy-btn" data-copy-slot="s1:s3" data-copy-mode="photo" title="1번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 3</button>
           </div>
           <p class="note">앞 회차에서 맞춘 확대·위치를 뒤 회차에 같은 값으로 넣습니다.</p>
+        </div>
+      </div>
+      <div class="tpl-sync" data-tpl="T1 T2 T3 T4">
+        <div class="copy-box">
+          <div class="copy-head">템플릿 1·2·3·4에 한 번에</div>
+          <button class="copy-btn strong wide" id="btnApplyAll">현재 사진 조건을 1·2·3·4번 전체에 적용</button>
+          <div class="tpl-import">
+            <span class="lb">가져오기</span>
+            <div class="tpl-import-row" id="tplImport"></div>
+          </div>
+          <p class="note">지금 맞춘 <b>사진 확대·좌우·상하</b>와 <b>직접 바꾼 뱃지 명칭</b>을 다른 템플릿으로 옮깁니다. 4번(3분할)에는 1번째 컷에 관리전, 2·3번째 컷에 관리후 조건이 들어가고 가운데 컷 명칭은 그대로 둡니다. 옮긴 뒤에도 템플릿마다 따로 고칠 수 있습니다.</p>
         </div>
       </div>
       <div class="photo-tools">
@@ -583,7 +624,7 @@
         <div class="field"><span class="note">관리전·관리후의 강조 창은 <b>각각 따로</b> 잡습니다. <b>창 위치</b>로 턱끝·광대·볼·목선·이마 어디든 옮기고, <b>창 크기</b>는 <b>가로 폭</b>과 <b>세로 높이</b>를 따로 조절합니다(눈매는 가로로 넓고 세로로 납작하게). <b>창 안 사진</b>의 확대는 창 가운데 지점을 기준으로 커집니다(입술 위에 두고 확대해도 입술이 창 밖으로 밀리지 않음). 구도가 살짝 어긋나면 <b>창 안 사진 좌우/상하</b>로 사진만 미세하게 밀 수 있습니다.</span></div>
 
         <details class="adv" open>
-          <summary>관리전 강조 (Before)</summary>
+          <summary><span class="sm-txt"><span data-lb="b">관리전</span> 강조 (Before)</span></summary>
           <div class="adv-body">
             <div class="field" style="gap:5px"><label>빠른 위치</label>
               <div class="chip-row">
@@ -607,7 +648,7 @@
         </details>
 
         <details class="adv" open>
-          <summary>관리후 강조 (After)</summary>
+          <summary><span class="sm-txt"><span data-lb="a">관리후</span> 강조 (After)</span></summary>
           <div class="adv-body">
             <div class="field" style="gap:5px"><label>빠른 위치</label>
               <div class="chip-row">
@@ -635,9 +676,9 @@
     <section class="sec" data-tpl="T4">
       <div class="sec-head"><h2>회차 라벨</h2><span class="hint">T4 전용</span></div>
       <div class="sec-body">
-        <div class="field"><label>1번째</label><input type="text" data-bind="T4.l1"></div>
-        <div class="field"><label>2번째</label><input type="text" data-bind="T4.l2"></div>
-        <div class="field"><label>3번째</label><input type="text" data-bind="T4.l3"></div>
+        <div class="field"><label>1번째</label><input type="text" data-bind="T4.l1" maxlength="24"></div>
+        <div class="field"><label>2번째</label><input type="text" data-bind="T4.l2" maxlength="24"></div>
+        <div class="field"><label>3번째</label><input type="text" data-bind="T4.l3" maxlength="24"></div>
       </div>
     </section>
 
@@ -662,10 +703,11 @@
         <div class="field"><span class="note">
           1. 위에서 템플릿을 고릅니다.<br>
           2. <b>카드 비율</b>에서 1:1(1080×1080) 또는 4:5(1080×1350)를 고릅니다.<br>
-          3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다.<br>
+          3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다. 사진 칸의 <b>배지</b> 칸에 카드 위에 올릴 명칭(기본 <b>관리 전</b>·<b>관리 후</b>, 3분할은 <b>관리전·3회차·7회차</b>)을 직접 씨넣을 수 있습니다. 바꾸면 카드 위 배지가 바로 바뀌고, 비우면 배지가 숨으며, <b>↺</b>로 기본 명칭으로 돌아갑니다.<br>
           4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다. <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
           5. 2분할 부위 강조형은 <b>창 위치</b>로 부위를 잡고 <b>창 크기(가로 폭·세로 높이 따로)</b>·<b>창 안 사진</b>으로 맞춥니다(창은 전·후 따로). 눈매를 보여줄 때는 <b>눈매 위치</b>를 누르면 가로 1.50× · 세로 0.55×의 납작한 가로 창이 됩니다.<br>
           6. 좌우를 같은 조건으로 맞추려면 사진 영역의 복사 버튼을 씁니다. 1·2번은 <b>관리전 → 관리후</b>(또는 <b>관리후 → 관리전</b>)로 배경 사진의 확대·위치를, 2분할 부위 강조형은 <b>전체</b>·<b>배경 사진</b>·<b>돋보기</b> 세 줄로 나뉘어 각각 또는 함께 복사됩니다. 3분할형은 <b>1 → 2</b>·<b>2 → 3</b>으로 앞 회차 값을 뒤 회차에 넣습니다.<br>
+          6-1. 템플릿(1·2·3·4번)끼리도 조건을 같이 씁니다. 한 번 맞춘 뒤 <b>현재 사진 조건을 1·2·3·4번 전체에 적용</b>을 누르면 네 템플에 같은 확대·좌우·상하와 바꾼 배지 명칭이 들어가고, <b>가져오기</b> 버튼으로 다른 템플릿의 값을 이쪽으로만 가져올 수도 있습니다. 옮긴 뒤 각 템플릿에서 다시 미세조정하면 그 템플릿만 바뀝니다.<br>
           7. 지사명과 문구를 고친 뒤 <b>PNG 저장</b>을 누릅니다. 하단의 <b>이로우라 뉴로아로마 안면비대칭</b>은 본사 고정 문구라 수정·해제되지 않습니다.
         </span></div>
         <div class="field"><span class="note">문구·지사명과 <b>올린 사진·배치</b>가 이 브라우저에 자동 저장됩니다. 새로고침하거나 창을 닫았다 열어도, 사진을 새로 교체하거나 <b>작업 초기화</b>를 누르기 전까지 이전 작업이 그대로 복원됩니다.</span></div>
@@ -692,7 +734,7 @@ const DEFAULT = {
   trustOn:true,
   trust:'이로우라는 사진·각도·크기 차이로 눈속임 하지 않습니다. 정확한 판독을 위해 크기만 맞춘 원본 이미지입니다.',
   T1:{eyebrow:'이로우라 안면비대칭 관리', t1:'턱선이 달라지면', t2:'얼굴의 중심이 달라집니다', pb:'관리전', pa:'관리 후'},
-  T2:{title:'같은 조도, 같은 각도, 같은 렌즈', sum:'관리 전과 7회차, 크기만 맞춰 나란히 놓았습니다.\n각도와 조명은 동일하게 촬영했습니다.', bx:0, ba:0, by:0, ax:0, aa:0, ay:0, afterColor:'teal'},
+  T2:{title:'같은 조도, 같은 각도, 같은 렌즈', pb:'BEFORE', pa:'AFTER', sum:'관리 전과 7회차, 크기만 맞춰 나란히 놓았습니다.\n각도와 조명은 동일하게 촬영했습니다.', bx:0, ba:0, by:0, ax:0, aa:0, ay:0, afterColor:'teal'},
   T3:{title:'하관의 무게가 빠지면 생기는 변화', shape:'ellipse', pb:'관리전', pa:'관리 후',
       eb:{zoom:1.22, fx:0, fy:200, w:1, h:1, ox:0, oy:0}, ea:{zoom:1.22, fx:0, fy:200, w:1, h:1, ox:0, oy:0}},
   T4:{title:'회차별 변화 기록', l1:'관리전', l2:'3회차', l3:'7회차', sum:'같은 조건에서 촬영한 원본을 크기만 맞췄습니다.'},
@@ -719,6 +761,34 @@ const SLOT_META = {
   T4:[{k:'s1',n:'1번째 컷',s:'관리전'},{k:'s2',n:'2번째 컷',s:'3회차'},{k:'s3',n:'3번째 컷',s:'7회차'}],
   T5:[{k:'main',n:'메인 사진',s:'원형 크롭'}]
 };
+
+/* 카드 위 뱃지 명칭 — 템플릿마다 따로 저장한다(state 안의 템플릿 라벨 값).
+   사진 칸의 뱃지 입력란·문구 칸의 라벨 입력란이 같은 값을 함께 본다. */
+const SLOT_LABEL_PATH = {
+  T1:{b:'T1.pb', a:'T1.pa'},
+  T2:{b:'T2.pb', a:'T2.pa'},
+  T3:{b:'T3.pb', a:'T3.pa'},
+  T4:{s1:'T4.l1', s2:'T4.l2', s3:'T4.l3'},
+  T5:{}
+};
+function labelPath(tpl, key){
+  const bag = SLOT_LABEL_PATH[tpl || state.template] || {};
+  return bag[key] || null;
+}
+function labelDefault(path){ return path ? trimLabel(pathGet(DEFAULT, path)) : ''; }
+function labelOf(tpl, key){
+  const p = labelPath(tpl, key);
+  return p ? trimLabel(getPath(p)) : '';
+}
+/* 버튼·토스트처럼 명칭이 반드시 필요할 때 — 비어 있으면 칸 이름으로 */
+function labelText(tpl, key){
+  const v = labelOf(tpl, key);
+  if(v) return v;
+  const m = (SLOT_META[tpl || state.template] || []).filter(x=> x.k === key)[0];
+  return m ? m.n : key;
+}
+function trimLabel(v){ return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
+function slotNameOf(m){ return labelOf(state.template, m.k) || m.n; }
 
 /* 사진 원본(Blob)은 모든 템플릿이 함께 쓰고,
    위치·확대·회전 값(tr)은 템플릿마다 완전히 따로 둔다.
@@ -988,8 +1058,11 @@ function saveState(){
   const snap = JSON.stringify(state);
   metaTimer = setTimeout(()=>{ metaPut(snap); }, 350);
 }
+function pathGet(obj, path){
+  return path.split('.').reduce((o,k)=> (o == null ? undefined : o[k]), obj);
+}
 function getPath(path){
-  return path.split('.').reduce((o,k)=> (o == null ? undefined : o[k]), state);
+  return pathGet(state, path);
 }
 function setPath(path, val){
   const parts = path.split('.');
@@ -1169,17 +1242,26 @@ function placeholder(c, x, y, w, h, tone, optHideCaption){
 }
 
 /* ── 라벨 알약 ── */
+/* 명칭이 길면 알약 폭이 글자에 맞춰 늘어나고, 칸을 넘길 만큼 길면
+   글자를 ml 조금 줄인 뒤 그래도 넘치면 …로 줄인다(빈 명칭은 그리지 않음). */
 function pill(c, text, x, y, bg, fg, size, maxW){
   size = size || 21;
+  let txt = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if(!txt) return 0;
   c.save();
-  c.font = '600 ' + size + 'px ' + FONT;
-  let txt = String(text == null ? '' : text);
-  if(maxW){
-    const room = maxW - size*1.5;
-    if(c.measureText(txt).width > room) txt = cut(c, txt, room);
+  let fs = size;
+  c.font = '600 ' + fs + 'px ' + FONT;
+  if(maxW && c.measureText(txt).width + fs*1.5 > maxW){
+    const min = Math.max(9, Math.round(size*0.62));
+    while(fs > min){
+      fs -= 1;
+      c.font = '600 ' + fs + 'px ' + FONT;
+      if(c.measureText(txt).width + fs*1.5 <= maxW) break;
+    }
+    if(c.measureText(txt).width + fs*1.5 > maxW) txt = cut(c, txt, Math.max(0, maxW - fs*1.5));
   }
   const tw = c.measureText(txt).width;
-  const pw = tw + size*1.5, ph = size*2;
+  const pw = tw + fs*1.5, ph = fs*2;
   c.fillStyle = bg;
   rr(c, x, y, pw, ph, ph/2); c.fill();
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1294,8 +1376,8 @@ function drawT1(c, S){
   drawGuides(c, M, imgY, IW, IH);
   drawGuides(c, M + IW + GAP, imgY, IW, IH);
 
-  pill(c, S.pb || '관리전', M + 16, imgY + 16, C.terra, '#FBF7F4', 20, IW - 32);
-  pill(c, S.pa || '관리 후', M + IW + GAP + 16, imgY + 16, C.teal, '#F6F4EF', 20, IW - 32);
+  pill(c, S.pb == null ? '' : S.pb, M + 16, imgY + 16, C.terra, '#FBF7F4', 20, IW - 32);
+  pill(c, S.pa == null ? '' : S.pa, M + IW + GAP + 16, imgY + 16, C.teal, '#F6F4EF', 20, IW - 32);
 
   drawFooter(c, false, EX > 0 ? H - 156 : H - 140, EX > 0 ? H - 102 : H - 86);
 }
@@ -1324,10 +1406,10 @@ function drawT2(c, S){
   const afterColor = S.afterColor === 'white' ? 'rgba(255,255,255,.95)' : C.teal;
   axisOverlay(c, M + IW + GAP, imgY, IW, IH, {x:S.ax, a:S.aa, y:S.ay}, afterColor);
 
-  pill(c, 'BEFORE', M + 16, imgY + 16, C.terra, '#FBF7F4', 18, 200);
-  pill(c, 'AFTER', M + IW + GAP + 16, imgY + 16,
+  pill(c, S.pb == null ? '' : S.pb, M + 16, imgY + 16, C.terra, '#FBF7F4', 18, IW - 32);
+  pill(c, S.pa == null ? '' : S.pa, M + IW + GAP + 16, imgY + 16,
        S.afterColor === 'white' ? 'rgba(255,255,255,.92)' : C.teal,
-       S.afterColor === 'white' ? C.teal : '#F6F4EF', 18, 200);
+       S.afterColor === 'white' ? C.teal : '#F6F4EF', 18, IW - 32);
 
   // 하단 요약
   c.save();
@@ -1403,8 +1485,8 @@ function drawT3(c, S){
 
   drawTrust(c, true);
 
-  pill(c, S.pb || '관리전', 34, 150, C.terra, '#FBF7F4', 20, 420);
-  pill(c, S.pa || '관리 후', halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, 420);
+  pill(c, S.pb == null ? '' : S.pb, 34, 150, C.terra, '#FBF7F4', 20, halfW - 68);
+  pill(c, S.pa == null ? '' : S.pa, halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, halfW - 68);
 
   // 하단 스크림
   const scrimTop = Math.round(H*0.648);
@@ -1653,6 +1735,9 @@ function syncVisibility(){
   document.getElementById('txtHint').textContent = state.template;
   const meta = SLOT_META[state.template];
   document.getElementById('slotHint').textContent = meta.length + '컷';
+  syncCopyLabels();
+  syncLabelMarks();
+  buildTplImport();
   /* 사진 배치가 템플릿별로 따로 저장된다는 것을 현재 템플릿 이름으로 알린다 */
   const now = TEMPLATES.filter(t=> t.id === state.template)[0];
   const pn = document.getElementById('photoNote');
@@ -1673,16 +1758,25 @@ function buildSlots(){
 
   meta.forEach((m,i)=>{
     const tr = trSlot(m.k);            // 지금 템플릿의 배치값만 본다
+    const lp = labelPath(state.template, m.k);   // 이 칸의 배지 명칭이 저장되는 자리
+    const def = lp ? labelDefault(lp) : '';
+    const cur = lp ? labelOf(state.template, m.k) : '';
     const card = document.createElement('div');
     card.className = 'slot';
     card.dataset.slot = m.k;
     card.innerHTML =
       '<div class="slot-head">' +
         '<div class="slot-thumb"><span class="ph">' + (i+1) + '</span></div>' +
-        '<div class="slot-name">' + m.n + '<span>' + m.s + '</span></div>' +
+        '<div class="slot-name"><span class="nm">' + esc(slotNameOf(m)) + '</span><span>' + esc(m.s) + '</span></div>' +
         '<label class="file-btn">사진 선택<input type="file" accept="image/*"></label>' +
         '<button class="slot-del" title="사진 삭제">×</button>' +
       '</div>' +
+      (lp ?
+      '<div class="slot-label">' +
+        '<span class="lb">배지</span>' +
+        '<input type="text" class="slot-label-inp" data-label-path="' + lp + '" maxlength="24" value="' + esc(cur) + '" placeholder="비우면 배지 숨김" aria-label="카드 위 배지 명칭" autocomplete="off" spellcheck="false">' +
+        '<button class="rst" type="button" title="기본 명칭으로 (' + esc(def) + ')" aria-label="기본 명칭으로">↺</button>' +
+      '</div>' : '') +
       '<div class="slot-body">' +
         '<div class="rng"><label>확대</label><input type="range" min="1" max="6" step="0.01" value="' + tr.zoom + '" data-slot-range="zoom"><output></output></div>' +
         '<div class="rng"><label>좌우</label><input type="range" min="-700" max="700" step="1" value="' + tr.x + '" data-slot-range="x"><output></output></div>' +
@@ -1713,8 +1807,29 @@ function buildSlots(){
       trReset(m.k, true);              // 사진 자체를 지우므로 모든 템플릿에서 함께 빠진다
       photoDelete(m.k);
       buildSlots(); saveState(); render();
-      toast(m.n + ' 사진을 지웠습니다 · 사진은 템플릿 공통이라 모두에서 빠집니다');
+      toast(labelText(state.template, m.k) + ' 사진을 지웠습니다 · 사진은 템플릿 공통이라 모두에서 빠집니다');
     });
+
+    /* 배지 명칭 — 카드 위 배지와 즉시 연결된다(입력하는 대로 캔버스에 바로 반영) */
+    const lbl = card.querySelector('.slot-label-inp');
+    if(lbl && lp){
+      const applyLabel = ()=>{
+        setPath(lp, lbl.value);
+        const nm = card.querySelector('.slot-name .nm');
+        if(nm) nm.textContent = labelOf(state.template, m.k) || m.n;
+        syncLabelUI(lp, lbl);
+        syncCopyLabels();
+        saveState(); render();
+      };
+      lbl.addEventListener('input', applyLabel);
+      lbl.addEventListener('change', applyLabel);
+      card.querySelector('.slot-label .rst').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        lbl.value = def;
+        applyLabel();
+        toast('배지 명칭을 기본값 ‘' + def + '’으로 되돌렸습니다');
+      });
+    }
 
     card.querySelectorAll('[data-slot-range]').forEach(inp=>{
       const kind = inp.dataset.slotRange;
@@ -1745,6 +1860,72 @@ function setThumb(card, key){
   const im = document.createElement('img');
   im.src = images[key].src;
   box.appendChild(im);
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* 배지 명칭 입력란(사진 칸·문구 칸)과 돋보기 창 제목을 같은 값으로 맞춘다 */
+function syncLabelUI(path, except){
+  const v = getPath(path);
+  const val = v == null ? '' : String(v);
+  document.querySelectorAll('[data-bind]').forEach(el=>{
+    if(el !== except && el.dataset.bind === path) el.value = val;
+  });
+  slotsEl.querySelectorAll('.slot-label-inp').forEach(el=>{
+    if(el !== except && el.dataset.labelPath === path) el.value = val;
+  });
+  syncLabelMarks();
+}
+
+/* 돋보기(T3) 창 제목 — 바뀐 명칭으로 */
+function syncLabelMarks(){
+  document.querySelectorAll('[data-lb]').forEach(el=>{
+    if(labelPath(state.template, el.dataset.lb)) el.textContent = labelText(state.template, el.dataset.lb);
+  });
+}
+
+/* 좌우(회차) 복사 버튼의 이름 — 바뀐 명칭으로(길면 CSS에서 … 처리) */
+const COPY_WHAT = {
+  photo:'확대·좌우·상하 값을',
+  emph:'돋보기 창 위치·크기·창 안 확대 값을',
+  all:'배경 사진과 돋보기 창 값을 모두'
+};
+function syncCopyLabels(){
+  const tpl = state.template;
+  document.querySelectorAll('[data-copy-slot] [data-cp]').forEach(el=>{
+    const btn = el.closest('[data-copy-slot]');
+    if(!btn) return;
+    const pair = String(btn.dataset.copySlot || '').split(':');
+    if(pair.length !== 2) return;
+    const fromKey = el.dataset.cp === 'from' ? pair[0] : pair[1];
+    const name = labelText(tpl, fromKey);
+    el.textContent = name;
+    if(el.dataset.cp === 'from'){
+      const mode = btn.dataset.copyMode || 'photo';
+      btn.title = name + ' 칸의 ' + (COPY_WHAT[mode] || COPY_WHAT.photo) + ' ' + labelText(tpl, pair[1]) + ' 칸에 그대로 넣습니다';
+    }
+  });
+}
+
+/* 어떤 state 경로가 배지 명칭인지 */
+function isLabelPath(path){
+  return TEMPLATES.some(t=>{
+    const bag = SLOT_LABEL_PATH[t.id] || {};
+    return Object.keys(bag).some(k=> bag[k] === path);
+  });
+}
+/* 슬롯 카드 머리글의 이름을 지금 높이로 맞춘다 */
+function refreshSlotNames(){
+  (SLOT_META[state.template] || []).forEach(m=>{
+    const card = slotsEl.querySelector('[data-slot="' + m.k + '"]');
+    if(!card) return;
+    const nm = card.querySelector('.slot-name .nm');
+    if(nm) nm.textContent = slotNameOf(m);
+  });
 }
 
 function loadImage(file, key){
@@ -1791,6 +1972,7 @@ document.querySelectorAll('[data-bind]').forEach(el=>{
     else setPath(path, el.value);
     if(el.type === 'range') updateRangeOutput(el);
     syncChips();
+    if(isLabelPath(path)){ syncLabelUI(path, el); syncCopyLabels(); refreshSlotNames(); }
     saveState(); render();
   });
 });
@@ -1880,10 +2062,7 @@ document.querySelectorAll('[data-copy-slot]').forEach(btn=>{
       return;
     }
     const meta = SLOT_META[state.template] || [];
-    const nameOf = (k)=>{
-      const m = meta.filter(x=> x.k === k)[0];
-      return m ? m.n : k;
-    };
+    const nameOf = (k)=> labelText(state.template, k);
     const what = didEmph && wantPhoto ? '배경 사진과 돋보기 창을'
                : didEmph ? '돋보기 창을'
                : '배경 사진(확대·위치)을';
@@ -1894,6 +2073,118 @@ document.querySelectorAll('[data-copy-slot]').forEach(btn=>{
     toast(nameOf(from) + ' ' + what + ' ' + nameOf(to) + '에 복사했습니다');
   });
 });
+
+/* ══════════════ 템플릿 1·2·3·4 사이 사진 조건 공유 ══════════════ */
+/* 2분할(T1·T2·T3)의 b·a와 3분할(T4)의 s1·s2·s3 자리를 이어 붙인다.
+   확대는 그대로, 좌우·상하는 사진 칸 크기 차이를 비율로 보정해 옮긴다. */
+const SYNC_TPLS = ['T1','T2','T3','T4'];
+const TPL_SHORT = {T1:'1 썸네일', T2:'2 축비교', T3:'3 부위강조', T4:'4 경과비교'};
+
+/* 현재 카드 비율에서 이 템플릿·이 칸의 사진 영역 크기(px). draw 함수와 같은 계산. */
+function slotSizeOf(tpl, key){
+  const EX = H - 1080;
+  const pw4 = (936 - 32) / 3;
+  const t1ImgY = (state.trustOn ? 196 : 168) + (EX > 0 ? 197 : 232);
+  const t4TitleTop = (state.trustOn ? 178 : 146) + (EX > 0 ? 16 : 0);
+  const t4ImgY = t4TitleTop + (EX > 0 ? 80 : 96);
+  switch(tpl){
+    case 'T1': return {w:456, h: EX > 0 ? (H - 212) - t1ImgY : 456};
+    case 'T2': return {w:456, h: EX > 0 ? 456 + EX : 456};
+    case 'T3': return {w:(W - 6) / 2, h: H};
+    case 'T4': return {w:pw4, h: EX > 0 ? (H - 222) - 145 - 60 - t4ImgY : Math.round(pw4*1.43)};
+    default:  return {w: EX > 0 ? 520 : 420, h: EX > 0 ? 520 : 420};   // T5 원형
+  }
+}
+function clampN(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+function trMoved(tr, from, to){
+  const z = (typeof tr.zoom === 'number' && isFinite(tr.zoom)) ? tr.zoom : 1;
+  const sx = (from && from.w) ? to.w / from.w : 1;
+  const sy = (from && from.h) ? to.h / from.h : 1;
+  return {
+    zoom: z,
+    x: Math.round(clampN((tr.x || 0) * sx, -700, 700)),
+    y: Math.round(clampN((tr.y || 0) * sy, -700, 700))
+  };
+}
+/* 어느 칸끼리 짝인가 — 1번째 컷은 관리전, 3번째 컷은 관리후 */
+function trSourceKey(srcTpl, dstTpl, dstKey){
+  if(srcTpl === dstTpl) return dstKey;
+  if(dstTpl === 'T4') return dstKey === 's1' ? 'b' : 'a';
+  if(srcTpl === 'T4') return dstKey === 'a' ? 's3' : 's1';
+  return dstKey;
+}
+function applyTrFrom(srcTpl, dstTpl){
+  const srcBag = state.tr && state.tr[srcTpl];
+  if(!srcBag) return 0;
+  const dstBag = trBag(dstTpl);
+  let n = 0;
+  (SLOT_META[dstTpl] || []).forEach(m=>{
+    const sk = trSourceKey(srcTpl, dstTpl, m.k);
+    const s = srcBag[sk];
+    if(!s) return;
+    dstBag[m.k] = trMoved(s, slotSizeOf(srcTpl, sk), slotSizeOf(dstTpl, m.k));
+    n++;
+  });
+  return n;
+}
+/* 뱃지 명칭은 ‘직접 바꾼 값’만 옮긴다 — 템플릿 기본 명칭(BEFORE·관리 후 등)은 건드리지 않는다 */
+function applyLabelsFrom(srcTpl, dstTpl){
+  if(srcTpl === dstTpl) return 0;
+  let n = 0;
+  (SLOT_META[dstTpl] || []).forEach(m=>{
+    if(dstTpl === 'T4' && srcTpl !== 'T4' && m.k === 's2') return;   // 가운데 컷 명칭은 그대로 둔다
+    const sk = trSourceKey(srcTpl, dstTpl, m.k);
+    const sp = labelPath(srcTpl, sk);
+    const dp = labelPath(dstTpl, m.k);
+    if(!sp || !dp) return;
+    const cur = getPath(sp);
+    const val = cur == null ? '' : String(cur);
+    if(trimLabel(val) === trimLabel(labelDefault(sp))) return;
+    setPath(dp, val); n++;
+  });
+  return n;
+}
+function applyToAllTemplates(){
+  const src = state.template;
+  if(SYNC_TPLS.indexOf(src) < 0){ toast('이 템플릿은 사진이 한 장이라 공유할 사진 조건이 없습니다'); return; }
+  let lbN = 0;
+  SYNC_TPLS.forEach(t=>{
+    if(t === src) return;
+    applyTrFrom(src, t);
+    lbN += applyLabelsFrom(src, t);
+  });
+  saveState(); render(); syncCopyLabels(); syncLabelMarks();
+  toast(TPL_SHORT[src] + '의 사진 조건을 1·2·3·4번 전체에 넣었습니다' + (lbN ? ' · 뱃지 명칭 ' + lbN + '개 포함' : ''));
+}
+function importTemplate(srcTpl){
+  const dst = state.template;
+  if(srcTpl === dst || SYNC_TPLS.indexOf(srcTpl) < 0) return;
+  const n = applyTrFrom(srcTpl, dst);
+  const lbN = applyLabelsFrom(srcTpl, dst);
+  applyStateToInputs(); buildSlots(); syncCopyLabels(); syncLabelMarks();
+  saveState(); render();
+  toast(n
+    ? TPL_SHORT[srcTpl] + '의 사진 조건을 이 템플릿에 가져왔습니다' + (lbN ? ' · 뱃지 명칭 포함' : '')
+    : '가져올 사진 조건이 아직 없습니다 · 먼저 ' + TPL_SHORT[srcTpl] + '에서 사진을 맞춰 주세요');
+}
+/* 지금 템플릿을 뺀 나머지 세 개로 ‘가져오기’ 버튼 */
+function buildTplImport(){
+  const box = document.getElementById('tplImport');
+  if(!box) return;
+  box.innerHTML = '';
+  SYNC_TPLS.filter(t=> t !== state.template).forEach(t=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'copy-btn';
+    b.dataset.importFrom = t;
+    b.title = TPL_SHORT[t] + '에서 맞춘 사진 확대·위치와 뱃지 명칭을 지금 템플릿으로 가져옵니다';
+    b.innerHTML = '<span class="tx">' + TPL_SHORT[t] + '</span>';
+    b.addEventListener('click', ()=> importTemplate(t));
+    box.appendChild(b);
+  });
+}
+const applyAllBtn = document.getElementById('btnApplyAll');
+if(applyAllBtn) applyAllBtn.addEventListener('click', applyToAllTemplates);
 
 /* T3 강조 영역: 관리전 ↔ 관리후 값 복사 */
 document.querySelectorAll('[data-copy-emph]').forEach(btn=>{
