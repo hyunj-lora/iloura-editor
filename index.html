@@ -1498,11 +1498,6 @@ function drawT3(c, S){
   gt.addColorStop(0,'rgba(10,14,13,.52)'); gt.addColorStop(1,'rgba(10,14,13,0)');
   c.fillStyle = gt; c.fillRect(0,0,W,230);
 
-  drawTrust(c, true);
-
-  pill(c, S.pb == null ? '' : S.pb, 34, 150, C.terra, '#FBF7F4', 20, halfW - 68);
-  pill(c, S.pa == null ? '' : S.pa, halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, halfW - 68);
-
   // 하단 스크림
   const scrimTop = Math.round(H*0.648);
   const gb = c.createLinearGradient(0,scrimTop,0,H);
@@ -1513,6 +1508,11 @@ function drawT3(c, S){
      세로선은 하관(턱) 아래까지만 그려 하단 제목과 겹치지 않게 한다 */
   drawGuides(c, 0, 0, halfW, H, false, Math.round(H*0.755));
   drawGuides(c, halfW + 6, 0, halfW, H, false, Math.round(H*0.755));
+
+  /* 가이드선이 신뢰 문구·배지 글자 위로 지나가지 않도록 글자는 가이드 뒤에 다시 올린다 */
+  drawTrust(c, true);
+  pill(c, S.pb == null ? '' : S.pb, 34, 150, C.terra, '#FBF7F4', 20, halfW - 68);
+  pill(c, S.pa == null ? '' : S.pa, halfW + 6 + 34, 150, 'rgba(249,248,245,.94)', C.teal, 20, halfW - 68);
 
   c.save();
   c.font = '700 44px ' + FONT; c.fillStyle = '#F9F8F5'; c.textAlign = 'left';
