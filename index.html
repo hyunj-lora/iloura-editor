@@ -229,6 +229,8 @@
   }
   .copy-box .copy-head{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--terra)}
   .copy-row{display:flex;gap:7px}
+  .copy-line{display:grid;grid-template-columns:46px 1fr 1fr;gap:6px;align-items:center}
+  .copy-line .lb{font-size:10.5px;font-weight:700;color:#7A7F7A;white-space:nowrap;letter-spacing:-.01em}
   .copy-btn{
     flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;
     border:1px solid #BFCFCB;background:rgba(29,84,80,.06);color:var(--teal);
@@ -237,6 +239,9 @@
   }
   .copy-btn:hover{background:rgba(29,84,80,.12);border-color:var(--teal)}
   .copy-btn:active{transform:translateY(1px);background:rgba(29,84,80,.18)}
+  .copy-btn.strong{background:var(--teal);border-color:var(--teal);color:#F6F4EF}
+  .copy-btn.strong:hover{background:#194945;border-color:#194945}
+  .copy-btn.strong:active{background:#163f3c}
   .copy-btn .ar{font-weight:700;opacity:.7}
   .copy-box .switch{padding:0;gap:9px}
   .copy-box .switch .t{font-size:11.5px;font-weight:600;color:#4A514C}
@@ -498,24 +503,39 @@
       <div class="sec-head"><h2>사진</h2><span class="hint" id="slotHint">2컷</span></div>
       <div class="sec-body tight" id="slots"></div>
       <div class="copy-zone" data-tpl="T1 T2 T3 T4">
-        <div class="copy-box" data-tpl="T1 T2 T3">
-          <div class="copy-head">사진 확대·위치 좌우 복사</div>
+        <div class="copy-box" data-tpl="T1 T2">
+          <div class="copy-head">사진 조건 복사</div>
           <div class="copy-row">
-            <button class="copy-btn" data-copy-slot="b:a" title="관리전 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
-            <button class="copy-btn" data-copy-slot="a:b" title="관리후 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
           </div>
-          <label class="switch" data-tpl="T3">
-            <span class="t">부위 강조 창(돋보기)도 함께<span class="s">창 위치·창 크기·창 안 사진 확대까지</span></span>
-            <input type="checkbox" id="copyEmphToo" checked><span class="sw"></span>
-          </label>
           <p class="note">확대·좌우·상하 값을 반대쪽 칸에 같은 값으로 넣습니다. 복사한 뒤에도 칸마다 따로 고칠 수 있습니다.</p>
         </div>
+        <div class="copy-box" data-tpl="T3">
+          <div class="copy-head">좌우 조건 복사</div>
+          <div class="copy-line">
+            <span class="lb">전체</span>
+            <button class="copy-btn strong" data-copy-slot="b:a" data-copy-mode="all" title="관리전의 배경 사진과 돋보기 창 값을 모두 관리후에 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
+            <button class="copy-btn strong" data-copy-slot="a:b" data-copy-mode="all" title="관리후의 배경 사진과 돋보기 창 값을 모두 관리전에 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+          </div>
+          <div class="copy-line">
+            <span class="lb">배경 사진</span>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="photo" title="관리전 배경 사진의 확대·좌우·상하 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="photo" title="관리후 배경 사진의 확대·좌우·상하 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+          </div>
+          <div class="copy-line">
+            <span class="lb">돋보기</span>
+            <button class="copy-btn" data-copy-slot="b:a" data-copy-mode="emph" title="관리전 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리후에 그대로 넣습니다">관리전 <span class="ar">→</span> 관리후</button>
+            <button class="copy-btn" data-copy-slot="a:b" data-copy-mode="emph" title="관리후 돋보기 창의 위치·크기·창 안 사진 확대 값을 관리전에 그대로 넣습니다">관리후 <span class="ar">→</span> 관리전</button>
+          </div>
+          <p class="note"><b>전체</b>는 배경 사진(확대·위치)과 돋보기 창(위치·창 크기·창 안 사진 확대)을 함께 넣습니다. 한쪽만 맞출 때는 아래 두 줄의 버튼을 씁니다.</p>
+        </div>
         <div class="copy-box" data-tpl="T4">
-          <div class="copy-head">사진 확대·위치 회차 복사</div>
+          <div class="copy-head">사진 조건 회차 복사</div>
           <div class="copy-row">
-            <button class="copy-btn" data-copy-slot="s1:s2" title="1번째 컷의 확대·좌우·상하 값을 2번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 2</button>
-            <button class="copy-btn" data-copy-slot="s2:s3" title="2번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">2 <span class="ar">→</span> 3</button>
-            <button class="copy-btn" data-copy-slot="s1:s3" title="1번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 3</button>
+            <button class="copy-btn" data-copy-slot="s1:s2" data-copy-mode="photo" title="1번째 컷의 확대·좌우·상하 값을 2번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 2</button>
+            <button class="copy-btn" data-copy-slot="s2:s3" data-copy-mode="photo" title="2번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">2 <span class="ar">→</span> 3</button>
+            <button class="copy-btn" data-copy-slot="s1:s3" data-copy-mode="photo" title="1번째 컷의 확대·좌우·상하 값을 3번째 컷에 그대로 넣습니다">1 <span class="ar">→</span> 3</button>
           </div>
           <p class="note">앞 회차에서 맞춘 확대·위치를 뒤 회차에 같은 값으로 넣습니다.</p>
         </div>
@@ -645,7 +665,7 @@
           3. 각 칸의 <b>사진 선택</b>으로 전·후 사진을 넣습니다.<br>
           4. 칸을 눌러 <b>확대(최대 6배)·좌우·상하</b>를 맞춥니다. 가이드선에 눈과 턱을 기준으로 맞추면 편합니다. <b>사진 위치·확대는 템플릿마다 따로</b> 기억되므로, 1번에서 사진을 옮겨도 3번·2번 사진 구도는 그대로입니다(올린 사진 자체는 모든 템플릿이 함께 씁니다).<br>
           5. 2분할 부위 강조형은 <b>창 위치</b>로 부위를 잡고 <b>창 크기(가로 폭·세로 높이 따로)</b>·<b>창 안 사진</b>으로 맞춥니다(창은 전·후 따로). 눈매를 보여줄 때는 <b>눈매 위치</b>를 누르면 가로 1.50× · 세로 0.55×의 납작한 가로 창이 됩니다.<br>
-          6. 좌우를 같은 확대·위치로 맞추려면 사진 영역의 <b>관리전 → 관리후</b>(또는 <b>관리후 → 관리전</b>) 버튼을 한 번 누릅니다. 부위 강조형은 돋보기 창까지 함께 복사되고(원치 않으면 체크를 끕니다), 3분할형은 <b>1 → 2</b>·<b>2 → 3</b>으로 앞 회차 값을 뒤 회차에 넣습니다.<br>
+          6. 좌우를 같은 조건으로 맞추려면 사진 영역의 복사 버튼을 씁니다. 1·2번은 <b>관리전 → 관리후</b>(또는 <b>관리후 → 관리전</b>)로 배경 사진의 확대·위치를, 2분할 부위 강조형은 <b>전체</b>·<b>배경 사진</b>·<b>돋보기</b> 세 줄로 나뉘어 각각 또는 함께 복사됩니다. 3분할형은 <b>1 → 2</b>·<b>2 → 3</b>으로 앞 회차 값을 뒤 회차에 넣습니다.<br>
           7. 지사명과 문구를 고친 뒤 <b>PNG 저장</b>을 누릅니다. 하단의 <b>이로우라 뉴로아로마 안면비대칭</b>은 본사 고정 문구라 수정·해제되지 않습니다.
         </span></div>
         <div class="field"><span class="note">문구·지사명과 <b>올린 사진·배치</b>가 이 브라우저에 자동 저장됩니다. 새로고침하거나 창을 닫았다 열어도, 사진을 새로 교체하거나 <b>작업 초기화</b>를 누르기 전까지 이전 작업이 그대로 복원됩니다.</span></div>
@@ -1804,8 +1824,10 @@ function syncChips(){
   });
 }
 
-/* ══════════════ 좌우(회차) 사진 조건 복사 ══════════════ */
-/* 지금 보고 있는 템플릿 안에서만 사진 배치(확대·좌우·상하)를 옮긴다.
+/* ══════════════ 좌우(회차) 사진·돋보기 조건 복사 ══════════════ */
+/* 지금 보고 있는 템플릿 안에서만 값을 옮긴다.
+   - 배경 사진: 확대·좌우·상하 (state.tr)
+   - 돋보기(T3): 창 위치·창 크기·창 안 사진 확대 (state.T3.eb/ea)
    객체를 새로 만들지 않고 값만 바꿔, 화면의 슬라이더 참조가 끊기지 않게 한다. */
 function copySlotTr(from, to){
   const bag = trBag();
@@ -1834,8 +1856,27 @@ document.querySelectorAll('[data-copy-slot]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const pair = String(btn.dataset.copySlot || '').split(':');
     const from = pair[0], to = pair[1];
-    if(!from || !to || !copySlotTr(from, to)){
+    const mode = btn.dataset.copyMode || 'photo';
+    if(!from || !to){
       toast('복사할 사진 칸을 찾지 못했습니다');
+      return;
+    }
+    const wantPhoto = (mode === 'photo' || mode === 'all');
+    const wantEmph = (mode === 'emph' || mode === 'all');
+    let did = false;
+
+    if(wantPhoto && copySlotTr(from, to)) did = true;
+
+    /* T3(2분할 부위강조)의 돋보기 창 — 위치·크기·창 안 사진 확대를 그대로 */
+    let didEmph = false;
+    const map = {b:'eb', a:'ea'};
+    if(wantEmph && state.template === 'T3' && map[from] && map[to]){
+      state.T3[map[to]] = Object.assign({}, state.T3[map[from]]);
+      didEmph = true; did = true;
+    }
+
+    if(!did){
+      toast('복사할 칸을 찾지 못했습니다');
       return;
     }
     const meta = SLOT_META[state.template] || [];
@@ -1843,23 +1884,14 @@ document.querySelectorAll('[data-copy-slot]').forEach(btn=>{
       const m = meta.filter(x=> x.k === k)[0];
       return m ? m.n : k;
     };
-
-    /* T3(2분할 부위강조)는 돋보기 창 조건까지 같이 옮긴다 — 체크를 빼면 사진 조건만 */
-    let withEmph = false;
-    const map = {b:'eb', a:'ea'};
-    if(state.template === 'T3' && map[from] && map[to]){
-      const cb = document.getElementById('copyEmphToo');
-      if(!cb || cb.checked){
-        state.T3[map[to]] = Object.assign({}, state.T3[map[from]]);
-        withEmph = true;
-      }
-    }
+    const what = didEmph && wantPhoto ? '배경 사진과 돋보기 창을'
+               : didEmph ? '돋보기 창을'
+               : '배경 사진(확대·위치)을';
 
     applyStateToInputs();
     refreshSlotSliders();
     saveState(); render();
-    toast(nameOf(from) + ' 사진 배치를 ' + nameOf(to) + '에 복사했습니다'
-      + (withEmph ? ' · 강조 창까지 같은 값' : ''));
+    toast(nameOf(from) + ' ' + what + ' ' + nameOf(to) + '에 복사했습니다');
   });
 });
 
