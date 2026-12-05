@@ -578,9 +578,10 @@
       b.className = 'photo-item';
       b.dataset.photo = id;
       const im = document.createElement('img');
-      im.src = PHOTOS[id].src;
+      im.src = PHOTOS[id].src.replace('/photos/', '/photos/thumbs/').replace('photos/', 'photos/thumbs/');
       im.alt = PHOTOS[id].name;
       im.loading = 'lazy';
+      im.decoding = 'async';
       const sp = document.createElement('span');
       sp.textContent = PHOTOS[id].name;
       b.appendChild(im);
@@ -940,12 +941,13 @@
     } catch (e) { /* 시스템 폰트로 대체 */ }
   }
 
-  async function boot() {
-    restoreState();
-    buildPhotoGrid();
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((resolve) => setTimeout(() => resolve(null), ms))]);
+  }
 
-    // 올린 사진 복원
-    const recs = await dbAll();
+  async function restoreUploads() {
+    const recs = (await withTimeout(dbAll(), 2500)) || [];
+    if (!recs.length) return false;
     recs.forEach((r) => {
       if (!r || !r.id || !r.dataUrl) return;
       uploads[r.id] = r;
@@ -954,27 +956,49 @@
       try { imgs[id] = await loadImage(uploads[id].dataUrl); } catch (e) { /* skip */ }
     }));
     state.slides.forEach((s, i) => {
-      if (s.photo && String(s.photo).indexOf('u') === 0 && !imgs[s.photo]) {
+      if (s.photo && String(s.photo).charAt(0) === 'u' && !imgs[s.photo]) {
         s.photo = PRESETS[i].photo;
         s.fx = PRESETS[i].fx; s.fy = PRESETS[i].fy; s.zoom = PRESETS[i].zoom;
       }
     });
+    return true;
+  }
 
-    await loadFonts();
-    await loadPresetPhoto(state.slides[state.current].photo);
+  async function boot() {
+    restoreState();
+    buildPhotoGrid();
 
+    // 편집 UI 먼저 (사진·저장소 대기 없이)
     $('#pagePill').textContent = pad2(state.current + 1) + ' / ' + pad2(state.slides.length);
     buildList('top');
     buildList('bottom');
     syncPosFields();
     syncPhotoGrid();
-    renderNow();
     buildThumbs();
-    renderNow();
-    setSaveState('자동 저장');
+
+    try {
+      await loadFonts();
+      await loadPresetPhoto(state.slides[state.current].photo);
+      renderNow();
+      drawThumb(state.current);
+      setSaveState('자동 저장');
+    } catch (e) {
+      setSaveState('불러오기 오류');
+    }
+
+    // 올린 사진 복원은 뒤에서 (막혀도 화면은 그대로 동작)
+    restoreUploads().then((ok) => {
+      if (!ok) return;
+      syncPhotoGrid();
+      renderNow();
+      drawThumb(state.current);
+    });
 
     preloadAll();
   }
+
+  window.addEventListener('error', (e) => { window.__wfErr = String((e && e.message) || ''); });
+  window.addEventListener('unhandledrejection', (e) => { window.__wfErr = String((e && e.reason) || ''); });
 
   boot();
 })();
