@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E3F35">
+<title>우먼핏 2026 마지막 모집 · 캐러셀 편집기</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --ivory:#F9F8F5; --line:#E5E2DC; --ink:#222524; --green:#1E3F35; --green2:#2A5446;
+    --gold:#B5945B; --muted:#8B8F8A; --paper:#FFFFFF; --warn:#9D4B37;
+    --font:"WF Pretendard",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  [hidden]{display:none !important}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;justify-content:space-between;
+    padding:11px 18px;background:rgba(249,248,245,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:var(--green);color:#F7F5F0;
+    display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .brand-txt b{font-size:13px;letter-spacing:.14em;font-weight:700;color:var(--green)}
+  .brand-txt span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+  .btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;
+    padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,transform .1s}
+  .btn:hover{border-color:#CFCAC2}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#F7F5F0;box-shadow:0 2px 10px rgba(30,63,53,.18)}
+  .btn.primary:hover{background:var(--green2)}
+  .btn.ghost{background:transparent}
+  .btn.tiny{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+
+  main{display:grid;grid-template-columns:minmax(340px,600px) minmax(320px,1fr);gap:22px;align-items:start;
+    padding:18px;max-width:1240px;margin:0 auto}
+
+  /* stage */
+  .stage{position:sticky;top:64px;display:flex;flex-direction:column;gap:10px}
+  .stage-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(30,63,53,.06)}
+  .canvas-wrap{position:relative;width:100%;max-width:430px;margin:0 auto;border-radius:4px;overflow:hidden;
+    background:#101010;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+  #cv{display:block;width:100%;height:auto;touch-action:none}
+  .badge{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;
+    letter-spacing:.04em;padding:3px 7px;border-radius:6px;pointer-events:none}
+  .navrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .page-pill{font-size:12px;font-weight:700;color:var(--green);background:#EEF1EC;border-radius:20px;padding:5px 12px;white-space:nowrap}
+  .spacer{flex:1}
+  .save-state{font-size:11.5px;color:var(--muted)}
+  .thumbs{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
+  .thumb{flex:0 0 auto;width:74px;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:4px;
+    cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,box-shadow .15s}
+  .thumb.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(30,63,53,.12)}
+  .thumb canvas{width:100%;height:auto;display:block;border-radius:3px;background:#111}
+  .thumb span{font-size:10px;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thumb.on span{color:var(--green);font-weight:700}
+  .hint{margin:0;font-size:11.5px;color:var(--muted);line-height:1.45}
+
+  /* panel */
+  .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .sec-head h2{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:var(--green)}
+  .hint2{font-size:11px;color:var(--muted)}
+  .sec-body{padding:13px 16px 15px;display:flex;flex-direction:column;gap:11px}
+
+  .line-list{display:flex;flex-direction:column;gap:9px}
+  .line-row{border:1px solid var(--line);border-radius:11px;padding:9px 10px 10px;background:#FCFBF8;display:flex;flex-direction:column;gap:8px}
+  .line-row.dark{background:#F3F6F2}
+  .line-top{display:flex;align-items:center;gap:6px}
+  .line-text{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;background:#fff;font-weight:600}
+  .line-text:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(30,63,53,.08)}
+  .icon-btn{width:30px;height:30px;flex:0 0 30px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    display:grid;place-items:center;font-size:14px;line-height:1;cursor:pointer;color:#6C726C}
+  .icon-btn:hover{border-color:#CFCAC2;color:var(--ink)}
+  .icon-btn.del:hover{border-color:#E0B9AE;color:var(--warn);background:#FDF5F2}
+  .line-opts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;color:#777;display:inline-flex;align-items:center;gap:4px}
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--green);color:#fff}
+  .seg .sw{width:9px;height:9px;border-radius:2px;border:1px solid #D6D2CA;display:inline-block}
+  .seg button.on .sw{border-color:rgba(255,255,255,.6)}
+  .size-box{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 4px 0 8px}
+  .size-box span{font-size:11px;color:var(--muted)}
+  .size-box input{width:40px;border:0;background:transparent;text-align:right;font-weight:700;font-size:12.5px;padding:5px 3px;outline:none}
+  .quick{display:inline-flex;gap:4px}
+  .quick button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:600;cursor:pointer;color:#707670}
+  .quick button:hover{border-color:var(--green);color:var(--green)}
+  .b-btn{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:7px;font-weight:800;font-size:12.5px;cursor:pointer;color:#6C726C}
+  .b-btn.on{background:var(--green);border-color:var(--green);color:#fff}
+  .grow{flex:1}
+  .add-btn{align-self:flex-start;border:1px dashed #C9CFC8;background:#fff;color:var(--green);font-weight:700}
+
+  .range-row{display:grid;grid-template-columns:74px 1fr 52px;align-items:center;gap:10px}
+  .range-row label{font-size:11.5px;color:#5F655F;font-weight:600}
+  .range-row output{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#E2E0D8}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green);
+    border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-7px}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#E2E0D8}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--green);border:2px solid #fff}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+  .photo-item{border:1.5px solid var(--line);border-radius:9px;padding:3px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+  .photo-item.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(30,63,53,.14)}
+  .photo-item img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px;display:block;background:#EEE}
+  .photo-item span{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .photo-item.on span{color:var(--green);font-weight:700}
+  .upload{display:flex;align-items:center;justify-content:center;gap:7px;border:1px dashed #BFC7BE;border-radius:10px;
+    padding:11px;font-size:12.5px;font-weight:700;color:var(--green);cursor:pointer;background:#FBFCFA}
+  .upload input{display:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .note{font-size:11px;color:var(--muted);line-height:1.5}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:rgba(20,42,35,.95);color:#F4F6F2;
+    padding:11px 18px;border-radius:26px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;z-index:90;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr;gap:14px;padding:12px}
+    .stage{position:sticky;top:52px;z-index:30;background:var(--ivory);padding-bottom:4px}
+    .stage-card{padding:9px;box-shadow:0 4px 16px rgba(30,63,53,.08)}
+    .canvas-wrap{max-width:min(52vw,230px)}
+    .topbar{padding:9px 12px;gap:8px}
+    .brand-txt span{display:none}
+    .btn{padding:8px 11px;font-size:12px}
+    .thumbs{padding:8px 0 2px}
+    .thumb{width:60px}
+    .sec-body{padding:12px 13px 14px}
+    .sec-head{padding:10px 13px}
+  }
+  @media (max-width:520px){
+    .brand-txt b{font-size:11.5px;letter-spacing:.1em}
+    .mark{width:30px;height:30px;flex-basis:30px;font-size:13px}
+    .canvas-wrap{max-width:min(54vw,212px)}
+    .range-row{grid-template-columns:64px 1fr 48px;gap:7px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">W</div>
+    <div class="brand-txt">
+      <b>WOMAN FIT</b>
+      <span>2026 마지막 모집 · 캐러셀 편집기</span>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnPngOne">현재 장 PNG</button>
+    <button class="btn primary" id="btnPngAll">전체 11장</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="stage-card">
+      <div class="canvas-wrap">
+        <canvas id="cv" width="1080" height="1350" aria-label="캐러셀 미리보기"></canvas>
+        <div class="badge">1080 × 1350</div>
+      </div>
+      <div class="navrow">
+        <button class="btn tiny" id="btnPrev" title="이전 장">◀</button>
+        <span class="page-pill" id="pagePill">01 / 11</span>
+        <button class="btn tiny" id="btnNext" title="다음 장">▶</button>
+        <span class="spacer"></span>
+        <span class="save-state" id="saveState">자동 저장</span>
+      </div>
+      <div class="thumbs" id="thumbs" aria-label="슬라이드 목록"></div>
+    </div>
+    <p class="hint">사진 위를 <b>끌어서</b> 사진 위치를 옮길 수 있습니다. 고친 내용은 이 브라우저에 자동 저장됩니다.</p>
+  </section>
+
+  <aside class="panel">
+
+    <section class="sec">
+      <div class="sec-head"><h2>상단 라벨</h2><span class="hint2">줄마다 따로</span></div>
+      <div class="sec-body">
+        <div class="line-list" id="topList"></div>
+        <button class="btn tiny add-btn" data-add="top">+ 줄 추가</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>하단 라벨</h2><span class="hint2">아래에서부터 쌓임</span></div>
+      <div class="sec-body">
+        <div class="line-list" id="bottomList"></div>
+        <button class="btn tiny add-btn" data-add="bottom">+ 줄 추가</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>위치</h2><span class="hint2">이 장에만</span></div>
+      <div class="sec-body">
+        <div class="range-row"><label for="r-top">상단 여백</label><input type="range" id="r-top" min="0" max="420" step="1"><output id="o-top"></output></div>
+        <div class="range-row"><label for="r-bottom">하단 여백</label><input type="range" id="r-bottom" min="0" max="420" step="1"><output id="o-bottom"></output></div>
+        <div class="range-row"><label for="r-left">왼쪽 여백</label><input type="range" id="r-left" min="0" max="300" step="1"><output id="o-left"></output></div>
+        <div class="range-row"><label for="r-fy">사진 상하</label><input type="range" id="r-fy" min="0" max="100" step="1"><output id="o-fy"></output></div>
+        <div class="range-row"><label for="r-fx">사진 좌우</label><input type="range" id="r-fx" min="0" max="100" step="1"><output id="o-fx"></output></div>
+        <div class="range-row"><label for="r-zoom">사진 확대</label><input type="range" id="r-zoom" min="100" max="200" step="1"><output id="o-zoom"></output></div>
+        <button class="btn tiny" id="btnPosReset" style="align-self:flex-start">위치 원래대로</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>사진</h2><span class="hint2">이 장에만</span></div>
+      <div class="sec-body">
+        <label class="upload" for="filePhoto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E3F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+          <span>내 사진 올려서 바꾸기</span>
+          <input type="file" id="filePhoto" accept="image/*">
+        </label>
+        <div class="photo-grid" id="photoGrid"></div>
+        <button class="btn tiny" id="btnPhotoReset" style="align-self:flex-start">이 장 원래 사진으로</button>
+        <span class="note">올린 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>내보내기 · 초기화</h2><span class="hint2">PNG 1080×1350</span></div>
+      <div class="sec-body">
+        <div class="row2">
+          <button class="btn" id="btnSaveOne">현재 장 PNG</button>
+          <button class="btn" id="btnSaveAll">전체 11장 ZIP</button>
+        </div>
+        <div class="row2">
+          <button class="btn ghost" id="btnResetOne">이 장 초기화</button>
+          <button class="btn ghost" id="btnResetAll">전체 초기화</button>
+        </div>
+        <span class="note">현재 장은 <b>womanfit-2026-01.png</b> 형식, 전체는 장 순서대로 담긴 ZIP 한 파일로 받아집니다.</span>
+      </div>
+    </section>
+
+  </aside>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
