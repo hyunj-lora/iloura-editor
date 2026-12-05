@@ -42,9 +42,10 @@
 
   main{display:grid;grid-template-columns:minmax(340px,600px) minmax(320px,1fr);gap:22px;align-items:start;
     padding:18px;max-width:1240px;margin:0 auto}
+  main > *{min-width:0}
 
   /* stage */
-  .stage{position:sticky;top:64px;display:flex;flex-direction:column;gap:10px}
+  .stage{position:sticky;top:64px;display:flex;flex-direction:column;gap:10px;min-width:0}
   .stage-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(30,63,53,.06)}
   .canvas-wrap{position:relative;width:100%;max-width:430px;margin:0 auto;border-radius:4px;overflow:hidden;
     background:#101010;box-shadow:0 8px 26px rgba(0,0,0,.18)}
@@ -55,7 +56,7 @@
   .page-pill{font-size:12px;font-weight:700;color:var(--green);background:#EEF1EC;border-radius:20px;padding:5px 12px;white-space:nowrap}
   .spacer{flex:1}
   .save-state{font-size:11.5px;color:var(--muted)}
-  .thumbs{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
+  .thumbs{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin;min-width:0}
   .thumb{flex:0 0 auto;width:74px;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:4px;
     cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,box-shadow .15s}
   .thumb.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(30,63,53,.12)}
@@ -128,22 +129,23 @@
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
   @media (max-width:980px){
-    main{grid-template-columns:1fr;gap:14px;padding:12px}
+    main{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px}
     .stage{position:sticky;top:52px;z-index:30;background:var(--ivory);padding-bottom:4px}
     .stage-card{padding:9px;box-shadow:0 4px 16px rgba(30,63,53,.08)}
-    .canvas-wrap{max-width:min(52vw,230px)}
+    .canvas-wrap{max-width:min(46vw,200px)}
     .topbar{padding:9px 12px;gap:8px}
     .brand-txt span{display:none}
     .btn{padding:8px 11px;font-size:12px}
     .thumbs{padding:8px 0 2px}
-    .thumb{width:60px}
+    .thumb{width:54px}
+    .thumb span{font-size:9px}
     .sec-body{padding:12px 13px 14px}
     .sec-head{padding:10px 13px}
   }
   @media (max-width:520px){
     .brand-txt b{font-size:11.5px;letter-spacing:.1em}
     .mark{width:30px;height:30px;flex-basis:30px;font-size:13px}
-    .canvas-wrap{max-width:min(54vw,212px)}
+    .canvas-wrap{max-width:min(46vw,190px)}
     .range-row{grid-template-columns:64px 1fr 48px;gap:7px}
   }
 </style>
