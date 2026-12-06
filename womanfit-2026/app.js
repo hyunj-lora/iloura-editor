@@ -630,7 +630,11 @@
       const im = await loadImage(dataUrl);
       const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       imgs[id] = im;
-      uploads[id] = { id: id, dataUrl: dataUrl, name: f.name };
+      // 올린 원본 파일도 함께 보관 (사진 저장 버튼이 원본 그대로 내려주도록)
+      const keepOrig = f.size && f.size <= 12 * 1024 * 1024 && window.File;
+      uploads[id] = keepOrig
+        ? { id: id, dataUrl: dataUrl, name: f.name, orig: f }
+        : { id: id, dataUrl: dataUrl, name: f.name };
       const s = state.slides[state.current];
       s.photo = id;
       s.fx = 0.5; s.fy = 0.5; s.zoom = 1;
@@ -639,7 +643,9 @@
       scheduleRender();
       scheduleThumb();
       saveSoon();
-      const ok = await photoPut(uploads[id]);
+      // 원본까지 보관해 보고, 공간이 모자라면 압축본만 저장
+      let ok = await photoPut(uploads[id]);
+      if (!ok && uploads[id].orig) ok = await photoPut({ id: id, dataUrl: dataUrl, name: f.name });
       toast(ok ? '사진을 바꿨습니다 · 끌어서 위치를 맞춰 보세요' : '사진을 바꿨지만 보관소에 저장하지 못했습니다');
     } catch (err) {
       toast('사진을 불러오지 못했습니다 · 다른 사진으로 시도해 주세요');
@@ -732,6 +738,7 @@
     document.querySelectorAll('.thumb').forEach((t, idx) => t.classList.toggle('on', idx === i));
     $('#pagePill').textContent = pad2(i + 1) + ' / ' + pad2(state.slides.length);
     await loadPresetPhoto(state.slides[i].photo);
+    prefetchPhotoBlob(state.slides[i].photo);
     buildList('top');
     buildList('bottom');
     syncPosFields();
@@ -814,6 +821,153 @@
   $('#btnSaveOne').addEventListener('click', exportCurrent);
   $('#btnPngAll').addEventListener('click', exportAll);
   $('#btnSaveAll').addEventListener('click', exportAll);
+
+  /* ── 배경 사진(올린 사진)만 저장 ──────────────────────── */
+  const photoBlobCache = {};     // 프리셋 id -> 원본 Blob
+  const blobQueue = {};
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function extOfName(name, fallback) {
+    const m = /\.([a-z0-9]{2,5})(?:[?#].*)?$/i.exec(String(name || ''));
+    return m ? m[1].toLowerCase() : (fallback || 'jpg');
+  }
+  function extOfBlob(blob, fallback) {
+    const t = String((blob && blob.type) || '').toLowerCase();
+    if (/jpe?g/.test(t)) return 'jpg';
+    if (/png/.test(t)) return 'png';
+    if (/webp/.test(t)) return 'webp';
+    if (/hei[cf]/.test(t)) return 'heic';
+    if (/gif/.test(t)) return 'gif';
+    return fallback || 'jpg';
+  }
+  function dataUrlToBlob(dataUrl) {
+    try {
+      const s = String(dataUrl);
+      const comma = s.indexOf(',');
+      if (comma < 0) return null;
+      const mime = (/^data:([^;,]+)/.exec(s) || [])[1] || 'image/jpeg';
+      const bin = atob(s.slice(comma + 1));
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Blob([u8], { type: mime });
+    } catch (e) { return null; }
+  }
+
+  // 올린 사진(IndexedDB/메모리)의 파일
+  function assetOfUpload(id) {
+    const rec = uploads[id];
+    if (!rec) return null;
+    if (rec.orig && typeof rec.orig.size === 'number' && rec.orig.size > 0) {
+      return { blob: rec.orig, ext: extOfBlob(rec.orig, extOfName(rec.name, 'jpg')) };
+    }
+    const b = dataUrlToBlob(rec.dataUrl);
+    return b ? { blob: b, ext: extOfBlob(b, extOfName(rec.name, 'jpg')) } : null;
+  }
+
+  // 기다리지 않고 지금 바로 쓸 수 있는 사진 (아이폰 공유 시트는 누른 순간을 요구)
+  function photoAssetNow(id) {
+    if (!id) return null;
+    if (String(id).charAt(0) === 'u') return assetOfUpload(id);
+    const b = photoBlobCache[id];
+    return b ? { blob: b, ext: extOfBlob(b, extOfName((PHOTOS[id] || {}).src, 'jpg')) } : null;
+  }
+
+  async function photoAssetFor(id) {
+    const now = photoAssetNow(id);
+    if (now) return now;
+    if (!id || String(id).charAt(0) === 'u') return null;
+    const b = await presetPhotoBlob(id);
+    return b ? { blob: b, ext: extOfBlob(b, extOfName((PHOTOS[id] || {}).src, 'jpg')) } : null;
+  }
+
+  function presetPhotoBlob(id) {
+    if (photoBlobCache[id]) return Promise.resolve(photoBlobCache[id]);
+    const meta = PHOTOS[id];
+    if (!meta) return Promise.resolve(null);
+    if (blobQueue[id]) return blobQueue[id];
+    const p = fetch(meta.src, { cache: 'force-cache' })
+      .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+      .then((b) => { photoBlobCache[id] = b; delete blobQueue[id]; return b; })
+      .catch(() => { delete blobQueue[id]; return null; });
+    blobQueue[id] = p;
+    return p;
+  }
+  function prefetchPhotoBlob(id) {
+    if (!id || String(id).charAt(0) === 'u' || photoBlobCache[id]) return;
+    presetPhotoBlob(id);
+  }
+
+  // 아이폰·아이패드는 공유 시트('사진에 저장') 우선, 막히면 일반 다운로드
+  function saveBlobSmart(blob, name) {
+    const canShare = navigator.canShare && window.File;
+    if (isIOS && canShare) {
+      try {
+        const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+        if (navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file] }).then(() => true).catch((err) => {
+            if (err && err.name === 'AbortError') return false;   // 사용자가 닫음
+            downloadBlob(blob, name);
+            return true;
+          });
+        }
+      } catch (e) { /* 일반 다운로드로 */ }
+    }
+    downloadBlob(blob, name);
+    return Promise.resolve(true);
+  }
+
+  function photoFileName(i, ext) {
+    return 'womanfit-2026-photo-' + pad2(i + 1) + '.' + ext;
+  }
+
+  async function saveCurrentPhoto() {
+    const i = state.current;
+    const s = state.slides[i];
+    const now = photoAssetNow(s.photo);
+    if (now) {
+      const name = photoFileName(i, now.ext);
+      const done = await saveBlobSmart(now.blob, name);
+      if (done) toast('사진을 내려받았습니다 · ' + name);
+      return;
+    }
+    const a = await photoAssetFor(s.photo);
+    if (!a) { toast('이 장의 사진을 찾지 못했습니다'); return; }
+    const name = photoFileName(i, a.ext);
+    const done = await saveBlobSmart(a.blob, name);
+    if (done) toast('사진을 내려받았습니다 · ' + name);
+  }
+
+  let exportingPhotos = false;
+  async function exportAllPhotos() {
+    if (exportingPhotos) return;
+    exportingPhotos = true;
+    toast('11장의 사진을 모으는 중…');
+    try {
+      const files = [];
+      for (let i = 0; i < state.slides.length; i++) {
+        const a = await photoAssetFor(state.slides[i].photo);
+        if (!a) continue;
+        files.push({
+          name: photoFileName(i, a.ext),
+          data: new Uint8Array(await a.blob.arrayBuffer())
+        });
+      }
+      if (!files.length) throw new Error('no photo');
+      const zip = makeZip(files);
+      const name = 'womanfit-2026-photos-' + todayStamp() + '.zip';
+      const done = await saveBlobSmart(zip, name);
+      if (done) toast(files.length + '장 사진을 ZIP 한 파일로 내려받았습니다');
+    } catch (e) {
+      toast('사진 전체 저장에 실패했습니다 · 잠시 뒤 다시 시도해 주세요');
+    }
+    exportingPhotos = false;
+  }
+
+  document.querySelectorAll('[data-save-photo]').forEach((b) => {
+    b.addEventListener('click', saveCurrentPhoto);
+  });
+  $('#btnPhotoAll').addEventListener('click', exportAllPhotos);
 
   $('#btnResetOne').addEventListener('click', async () => {
     const i = state.current;
@@ -985,6 +1139,10 @@
     } catch (e) {
       setSaveState('불러오기 오류');
     }
+
+    // 사진 저장용 원본은 뒤에서 미리 받아 둠 (아이폰 공유 시트용)
+    prefetchPhotoBlob(state.slides[state.current].photo);
+    setTimeout(() => { state.slides.forEach((s) => prefetchPhotoBlob(s.photo)); }, 1200);
 
     // 올린 사진 복원은 뒤에서 (막혀도 화면은 그대로 동작)
     restoreUploads().then((ok) => {

@@ -39,6 +39,10 @@
   .btn.ghost{background:transparent}
   .btn.tiny{padding:6px 10px;font-size:12px;border-radius:8px}
   .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn.wfull{width:100%}
+  .btn.photo-save{background:#F2F6F1;border-color:#BFC7BE;color:var(--green)}
+  .btn.photo-save:hover{background:#E9F1E7;border-color:var(--green)}
+  .btn.photo-save .ic{flex:0 0 auto}
 
   main{display:grid;grid-template-columns:minmax(340px,600px) minmax(320px,1fr);gap:22px;align-items:start;
     padding:18px;max-width:1240px;margin:0 auto}
@@ -177,6 +181,7 @@
         <button class="btn tiny" id="btnPrev" title="이전 장">◀</button>
         <span class="page-pill" id="pagePill">01 / 11</span>
         <button class="btn tiny" id="btnNext" title="다음 장">▶</button>
+        <button class="btn tiny photo-save" id="btnPhotoSaveTop" data-save-photo="1" title="이 장에 올라간 사진만 저장 (글씨·라벨 없이)">사진 저장</button>
         <span class="spacer"></span>
         <span class="save-state" id="saveState">자동 저장</span>
       </div>
@@ -225,8 +230,12 @@
           <input type="file" id="filePhoto" accept="image/*">
         </label>
         <div class="photo-grid" id="photoGrid"></div>
+        <button class="btn photo-save wfull" id="btnPhotoSave" data-save-photo="1">
+          <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E3F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>올린 사진 저장 (이 장)</span>
+        </button>
+        <span class="note">글씨·라벨 없이 사진만, 올려서 바꾼 사진은 올린 원본 파일 그대로 받습니다. 올린 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</span>
         <button class="btn tiny" id="btnPhotoReset" style="align-self:flex-start">이 장 원래 사진으로</button>
-        <span class="note">올린 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</span>
       </div>
     </section>
 
@@ -238,10 +247,14 @@
           <button class="btn" id="btnSaveAll">전체 11장 ZIP</button>
         </div>
         <div class="row2">
+          <button class="btn photo-save" id="btnPhotoSaveSide" data-save-photo="1">이 장 사진</button>
+          <button class="btn photo-save" id="btnPhotoAll">전체 11장 사진 ZIP</button>
+        </div>
+        <div class="row2">
           <button class="btn ghost" id="btnResetOne">이 장 초기화</button>
           <button class="btn ghost" id="btnResetAll">전체 초기화</button>
         </div>
-        <span class="note">현재 장은 <b>womanfit-2026-01.png</b> 형식, 전체는 장 순서대로 담긴 ZIP 한 파일로 받아집니다.</span>
+        <span class="note">현재 장은 <b>womanfit-2026-01.png</b> 형식, 전체는 장 순서대로 담긴 ZIP 한 파일로 받아집니다.<br>사진은 <b>womanfit-2026-photo-01.jpg</b>처럼 배경 사진만 담깁니다.</span>
       </div>
     </section>
 
