@@ -30,6 +30,8 @@ body{
   line-height:1.62;
   -webkit-font-smoothing:antialiased;
   font-weight:400;
+  word-break:keep-all;
+  overflow-wrap:break-word;
 }
 button{font-family:inherit}
 a{color:var(--teal-2)}
@@ -109,8 +111,8 @@ h1{
 }
 .btn:hover{background:#211D17;border-color:#4A4337;color:var(--ink)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:#07100E;font-weight:700}
-.btn.primary:hover{background:var(--teal-2);border-color:var(--teal-2);color:#07100E}
+.btn.primary{background:#3FA396;border-color:#3FA396;color:#04100D;font-weight:700}
+.btn.primary:hover{background:#55B6A8;border-color:#55B6A8;color:#04100D}
 .btn.ghost{background:transparent}
 .btn.tiny{padding:6px 10px;font-size:11.5px;border-radius:6px}
 .btn.danger{color:#DC9A85;border-color:#4A322A}

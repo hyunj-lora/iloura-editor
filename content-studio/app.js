@@ -315,6 +315,11 @@
     }).join('');
 
     q('#eyebrow').textContent = 'STEP ' + meta.no;
+    var navEl = q('#nav');
+    var onItem = q('.navitem.on', navEl);
+    if (onItem && navEl.scrollWidth > navEl.clientWidth + 10) {
+      try { onItem.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+    }
     q('#pageTitle').textContent = meta.label;
     q('#pageDesc').textContent = meta.desc;
     q('#topActions').innerHTML = topActions(v);
