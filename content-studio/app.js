@@ -1307,6 +1307,8 @@
       v.setAttribute('playsinline', '');
       v.preload = 'auto';
       v.muted = false;
+      v.addEventListener('loadeddata', function () { if (!pv.playing) drawFrame(); });
+      v.addEventListener('seeked', function () { if (!pv.playing) drawFrame(); });
       pv.video = v;
     }
     return pv.video;
@@ -1464,6 +1466,8 @@
             pv.loading = false;
             drawFrame();
             updateTime();
+            setTimeout(drawFrame, 220);
+            setTimeout(drawFrame, 700);
             res(true);
           }
           v.addEventListener('loadedmetadata', ready);
