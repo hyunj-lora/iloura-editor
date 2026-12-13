@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0A08">
+<title>이로우라 콘텐츠 스튜디오</title>
+<meta name="description" content="이로우라 콘텐츠 제작 스튜디오 — 인스타그램 트렌드 분석, 보유 영상 라이브러리, 기획 추출, 기획 검토·승인, 브이로그 편집.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="mark">I</span>
+      <span class="brand-txt"><b>ILOURA</b><i>Content Studio</i></span>
+    </div>
+    <nav id="nav" class="nav" aria-label="스튜디오 메뉴"></nav>
+    <div class="side-foot">
+      <p class="save-line"><span id="saveDot" class="dot"></span><span id="saveState">자동 저장</span></p>
+      <div class="side-actions">
+        <button type="button" class="btn tiny" data-act="export-all">백업 내보내기</button>
+        <label class="btn tiny file">백업 불러오기<input type="file" id="importAll" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="side-note">데이터는 이 브라우저에만 저장됩니다.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="top-txt">
+        <p class="eyebrow" id="eyebrow">STEP 01</p>
+        <h1 id="pageTitle">인스타그램 트렌드 분석</h1>
+        <p class="lede" id="pageDesc"></p>
+      </div>
+      <div class="top-actions" id="topActions"></div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+
+<input type="file" id="videoPick" accept="video/*" multiple hidden>
+<input type="file" id="catalogPick" accept=".json,application/json" hidden>
+
+<div id="drawerWrap" class="drawer-wrap" hidden>
+  <div class="drawer-bg" data-act="close-drawer"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="영상 상세"></aside>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div class="busy-box"><p id="busyText">처리 중</p></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
