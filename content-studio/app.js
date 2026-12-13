@@ -1318,7 +1318,11 @@
     pv.canvas.width = 540; pv.canvas.height = 960;
     pv.ctx = pv.canvas.getContext('2d');
     if (pv.index >= (state.project.clips || []).length) pv.index = 0;
-    drawFrame();
+    if (!pv.playing && (state.project.clips || []).length) {
+      loadClip(pv.index, false);
+    } else {
+      drawFrame();
+    }
     updatePvBadge();
     updateTime();
   }
@@ -1458,6 +1462,8 @@
             try { v.currentTime = Number(c.start) || 0; } catch (e) { }
             if (autoplay) v.play().catch(function () { });
             pv.loading = false;
+            drawFrame();
+            updateTime();
             res(true);
           }
           v.addEventListener('loadedmetadata', ready);
@@ -1466,6 +1472,8 @@
               try { v.currentTime = Number(c.start) || 0; } catch (e) { }
               if (autoplay) v.play().catch(function () { });
               pv.loading = false;
+              drawFrame();
+              updateTime();
               res(true);
             }
           }, 2500);

@@ -189,8 +189,10 @@ table.tb .t-title{color:var(--ink);font-weight:500}
 .chip{
   display:inline-flex;align-items:center;gap:5px;font-size:10.5px;letter-spacing:.04em;
   padding:3px 9px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);
-  white-space:nowrap;line-height:1.6;
+  white-space:nowrap;line-height:1.6;background:transparent;
 }
+button.chip{font-family:inherit;cursor:pointer}
+button.chip:hover{border-color:var(--teal);color:var(--ink)}
 .chip.teal{border-color:rgba(95,182,166,.4);color:var(--teal-2);background:rgba(60,143,132,.1)}
 .chip.terra{border-color:rgba(190,107,78,.45);color:#D89279;background:rgba(190,107,78,.1)}
 .chip.gold{border-color:rgba(201,169,106,.4);color:var(--gold);background:rgba(201,169,106,.08)}
