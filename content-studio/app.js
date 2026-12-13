@@ -736,9 +736,9 @@
       '<h3>' + esc(v.title || '제목 없음') + '</h3>' +
       '<p class="mini">' + esc(cat.label) + ' · ' + (v.source === 'local' ? '업로드' : '카탈로그') +
       (v.durationSec ? ' · ' + mmss(v.durationSec) : '') + (v.resolution ? ' · ' + esc(v.resolution) : '') + '</p>' +
-      (src ? '<video id="dVideo" controls playsinline preload="metadata" src="' + esc(src) + '"></video>' :
+      '<div id="dPlayer">' + (src ? '<video id="dVideo" controls playsinline preload="metadata" src="' + esc(src) + '"></video>' :
         (v.driveUrl ? '<p class="mini" style="margin-top:14px">드라이브 원본: <a href="' + esc(v.driveUrl) + '" target="_blank" rel="noopener">' + esc(cut(v.driveUrl, 48)) + '</a></p>' :
-          '<p class="note">이 항목은 원본 파일이 이 브라우저에 없습니다. 재생하려면 다시 올리거나 드라이브 링크를 넣어 주세요.</p>')) +
+          '<p class="note">이 항목은 원본 파일이 이 브라우저에 없습니다. 재생하려면 다시 올리거나 드라이브 링크를 넣어 주세요.</p>')) + '</div>' +
       '<div class="d-sec"><form id="videoForm" class="stack" style="gap:12px" autocomplete="off">' +
       '<div class="field"><label>제목</label><input type="text" name="title" value="' + esc(v.title) + '"></div>' +
       '<div class="grid-form" style="grid-template-columns:1fr 1fr;gap:12px">' +
@@ -764,6 +764,14 @@
       (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="썸네일" style="width:100%;border-radius:6px;margin-top:6px">' : '') +
       '</form></div>';
     var form = q('#videoForm');
+    if (!src && v.source === 'local') {
+      ensureUrl(v.id).then(function (u) {
+        var holder = q('#dPlayer');
+        if (u && holder && !q('#dVideo')) {
+          holder.innerHTML = '<video id="dVideo" controls playsinline preload="metadata" src="' + esc(u) + '"></video>';
+        }
+      });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var fd = new FormData(form);
@@ -1033,9 +1041,10 @@
       '<span class="chip ' + (p.status === '검토중' ? 'teal' : '') + '">검토중</span><span class="arrow">→</span>' +
       '<span class="chip ' + (p.status === '최종 승인' ? 'teal' : '') + '">최종 승인</span></div>' +
       '<div class="btn-row">' +
-      (p.status !== '검토중' ? '<button type="button" class="btn tiny" data-act="set-status" data-status="검토중" data-id="' + esc(p.id) + '">검토중으로</button>' : '') +
-      (p.status !== '최종 승인' ? '<button type="button" class="btn tiny primary" data-act="set-status" data-status="최종 승인" data-id="' + esc(p.id) + '">최종 승인</button>' :
-        '<button type="button" class="btn tiny" data-act="set-status" data-status="검토중" data-id="' + esc(p.id) + '">승인 취소</button>') +
+      (p.status === '최종 승인'
+        ? '<button type="button" class="btn tiny" data-act="set-status" data-status="검토중" data-id="' + esc(p.id) + '">승인 취소</button>'
+        : (p.status === '초안' ? '<button type="button" class="btn tiny" data-act="set-status" data-status="검토중" data-id="' + esc(p.id) + '">검토중으로</button>' : '') +
+          '<button type="button" class="btn tiny primary" data-act="set-status" data-status="최종 승인" data-id="' + esc(p.id) + '">최종 승인</button>') +
       '</div></div></div>';
 
     /* 본문 */
@@ -1297,6 +1306,7 @@
     if (pv.index >= (state.project.clips || []).length) pv.index = 0;
     drawFrame();
     updatePvBadge();
+    updateTime();
   }
 
   function updatePvBadge() {
@@ -2021,7 +2031,8 @@
         var c = state.project.clips[i];
         if (!c) return;
         c[f] = f === 'caption' || f === 'style' ? el.value : (Number(el.value) || 0);
-        if (f === 'style') { drawFrame(); }
+        if (f === 'style') { render(); }
+        else { drawFrame(); }
         saveSoon();
       });
     });
