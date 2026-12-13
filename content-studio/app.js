@@ -87,6 +87,13 @@
     function p(n) { return (n < 10 ? '0' : '') + n; }
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(5, 16).replace('T', ' ');
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   function mmss(sec) {
     sec = Math.max(0, Math.floor(Number(sec) || 0));
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -1018,7 +1025,7 @@
       plans.map(function (p) {
         return '<li class="' + (p.id === cur.id ? 'on' : '') + '" data-act="select-plan" data-id="' + esc(p.id) + '">' +
           '<span class="pt">' + esc(cut(p.title || '제목 없음', 40)) + '</span>' +
-          '<span class="pm">' + statusChip(p.status) + '<span>' + esc(String(p.updatedAt || p.createdAt || '').slice(5, 16).replace('T', ' ')) + '</span>' +
+          '<span class="pm">' + statusChip(p.status) + '<span>' + esc(fmtTime(p.updatedAt || p.createdAt)) + '</span>' +
           '<span>v' + (p.currentVersion || 1) + '</span></span></li>';
       }).join('') + '</ul></div>';
 
