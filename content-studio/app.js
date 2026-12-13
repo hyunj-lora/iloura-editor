@@ -917,7 +917,10 @@
       scored.forEach(function (x) { if (picked.length < 3 && x.v.category === category) picked.push(x.v); });
     }
     scored.forEach(function (x) {
-      if (picked.length < 3 && picked.indexOf(x.v) === -1 && x.score > 0) picked.push(x.v);
+      if (picked.length < 3 && picked.indexOf(x.v) === -1 && x.score >= 0) picked.push(x.v);
+    });
+    scored.forEach(function (x) {
+      if (picked.length < 3 && picked.indexOf(x.v) === -1) picked.push(x.v);
     });
     if (!picked.length) picked = scored.slice(0, 3).map(function (x) { return x.v; });
 
