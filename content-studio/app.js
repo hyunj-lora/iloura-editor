@@ -880,7 +880,7 @@
     if (!trend) trend = state.trends[0];
     if (!trend) { toast('트렌드를 먼저 등록해 주세요.'); return null; }
 
-    var cat = category || 'class';
+    var cat = category || '';
     var trendTags = tagList(trend);
     var kws = keywordStr ? keywordStr.split(/[,]+/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
     if (!kws.length) kws = trendTags.slice();
@@ -901,7 +901,7 @@
       if (category) score += (v.category === category ? 14 : -6);
       var gradeW = v.valueGrade === 'S' ? 4 : v.valueGrade === 'A' ? 3 : 1;
       score += gradeW;
-      if (v.category === cat) score += 2;
+      if (cat && v.category === cat) score += 3;
       var used = state.plans.some(function (p) { return (p.scenes || []).some(function (s) { return s.videoId === v.id; }); });
       if (!used) score += 2;
       return { v: v, score: score };
@@ -916,8 +916,8 @@
     });
     if (!picked.length) picked = scored.slice(0, 3).map(function (x) { return x.v; });
 
-    var catObj = catById(cat);
-    var mainKw = (picked[0] && (picked[0].keywords || [])[0]) || kws[0] || catObj.noun;
+    var catObj = catById(category || (picked[0] ? picked[0].category : 'class'));
+    var mainKw = (picked[0] && (picked[0].keywords || [])[0]) || catObj.noun;
     var trendKw = kws[0] || catObj.noun;
 
     var titles = [
@@ -945,7 +945,7 @@
     var storyline = {
       intro: trendKw + '에 대한 반응이 최근 눈에 띄게 늘었습니다. ' + (trend.title ? '「' + trend.title + '」에서 확인한 지표를 기준으로 삼았습니다.' : ''),
       develop: (v0.summary || v0.sceneNote || catObj.desc) + ' 장면을 따라가며 실제 순서를 보여줍니다.',
-      climax: (picked[1] && (picked[1].summary || picked[1].sceneNote)) ? picked[1].summary || picked[1].sceneNote : catObj.scene + '의 마지막 장면에서 기준이 분명해집니다.',
+      climax: (picked[1] && (picked[1].summary || picked[1].sceneNote)) ? picked[1].summary || picked[1].sceneNote : '영상의 마지막 장면에서 이 과정의 기준이 정리됩니다.',
       cta: '과정과 교재는 프로필 링크에서 확인하실 수 있습니다. 질문은 댓글로 남겨 주세요.'
     };
 
@@ -964,12 +964,11 @@
       blend: '01', class: '05', academy: '02'
     };
     var hashtags = ['#이로우라', '#ILOURA'];
-    var catTags = {
-      textbook: ['#교재제작', '#조판', '#교육과정'], author: ['#출판', '#저자미팅', '#책쓰기'],
+    var catTags = {      textbook: ['#교재제작', '#조판', '#교육과정'], author: ['#출판', '#저자미팅', '#책쓰기'],
       brand: ['#향수', '#조향', '#브랜드리뷰'], oil: ['#아로마테라피', '#에센셜오일', '#원료'],
       blend: ['#블렌딩', '#제품개발', '#조향사'], class: ['#수업준비', '#교육자', '#강의'],
       academy: ['#아카데미', '#1인기업', '#브랜드운영']
-    }[cat] || [];
+    }[catObj.id] || [];
     hashtags = hashtags.concat(catTags);
     kws.slice(0, 4).forEach(function (k) {
       var tag = '#' + k.replace(/\s+/g, '');
@@ -981,7 +980,7 @@
       createdAt: nowISO(),
       trendId: trend.id,
       trendTitle: trend.title,
-      category: cat,
+      category: catObj.id,
       keyword: kws.join(', '),
       titles: uniq.slice(0, 3),
       title: uniq[0],
@@ -989,7 +988,7 @@
       hooks: hooks,
       storyline: storyline,
       scenes: scenes,
-      style: styleByCat[cat] || '05',
+      style: styleByCat[catObj.id] || '05',
       hashtags: hashtags,
       status: '초안'
     };
