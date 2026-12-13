@@ -13,13 +13,13 @@
   var DB_STORE = 'media';
 
   var CATEGORIES = [
-    { id: 'textbook', label: '교재 집필 및 조판', desc: '전문 교육과정이 만들어지는 과정', noun: '교재', scene: '한 권이 완성되기까지' },
-    { id: 'author', label: '저자 미팅', desc: '출판사 대표 브이로그', noun: '출판 미팅', scene: '책이 나오는 과정' },
-    { id: 'brand', label: '향수 브랜드 탐방', desc: '조향 전문가의 브랜드 분석', noun: '브랜드 리뷰', scene: '조향사의 향수 탐방' },
-    { id: 'oil', label: '에센셜 오일 연구', desc: '아로마테라피 전문지식', noun: '오일 노트', scene: '원료를 읽는 시간' },
-    { id: 'blend', label: '블렌딩 및 제품 개발', desc: '제품 개발 비하인드', noun: '블렌딩', scene: '제품이 되기 전의 실험' },
-    { id: 'class', label: '강의 준비 및 교육', desc: '교육자의 일상', noun: '수업 준비', scene: '교육자의 하루' },
-    { id: 'academy', label: '아카데미 운영', desc: '1인 브랜드의 사업 확장', noun: '아카데미 운영', scene: '1인 브랜드의 확장' }
+    { id: 'textbook', label: '교재 집필 및 조판', desc: '전문 교육과정이 만들어지는 과정', noun: '교재', scene: '한 권이 완성되기까지', alt: '한 권을 만드는 사람의 하루' },
+    { id: 'author', label: '저자 미팅', desc: '출판사 대표 브이로그', noun: '출판 미팅', scene: '책이 나오는 과정', alt: '출판사에서 돌아온 원고' },
+    { id: 'brand', label: '향수 브랜드 탐방', desc: '조향 전문가의 브랜드 분석', noun: '브랜드 리뷰', scene: '조향사의 향수 탐방', alt: '조향사가 브랜드를 보는 방법' },
+    { id: 'oil', label: '에센셜 오일 연구', desc: '아로마테라피 전문지식', noun: '오일 노트', scene: '원료를 읽는 시간', alt: '원료를 읽는 사람의 노트' },
+    { id: 'blend', label: '블렌딩 및 제품 개발', desc: '제품 개발 비하인드', noun: '블렌딩', scene: '제품이 되기 전의 실험', alt: '배합 노트의 마지막 장' },
+    { id: 'class', label: '강의 준비 및 교육', desc: '교육자의 일상', noun: '수업 준비', scene: '교육자의 하루', alt: '수업을 여는 사람의 하루' },
+    { id: 'academy', label: '아카데미 운영', desc: '1인 브랜드의 사업 확장', noun: '아카데미 운영', scene: '1인 브랜드의 확장', alt: '1인 아카데미의 운영 노트' }
   ];
   var TYPES = [
     { id: 'reel', label: '릴스' }, { id: 'carousel', label: '캐러셀' },
@@ -321,7 +321,13 @@
 
     if (v !== 'edit') stopPlayback();
 
-    q('#view').innerHTML = RENDER[v] ? RENDER[v]() : '';
+    q('#view').innerHTML = (function () {
+      try { return RENDER[v] ? RENDER[v]() : ''; }
+      catch (err) {
+        return '<div class="empty"><b>화면을 그리지 못했습니다</b>' + esc((err && err.message) || '') +
+          '<div style="margin-top:12px"><button type="button" class="btn tiny" data-act="go" data-view="trend">01로 돌아가기</button></div></div>';
+      }
+    })();
     if (v === 'library') { renderLibGrid(); }
     if (v === 'review') { }
     if (v === 'edit') { initPreview(); }
@@ -424,8 +430,8 @@
       html += '<div class="charts">' +
         '<div class="chart-box"><h3>콘텐츠별 화제성</h3>' + svgHBars(byScore, '') + '</div>' +
         '<div class="chart-box"><h3>도달 대비 조회 추이</h3>' + svgLine(linePts) + '</div>' +
-        '<div class="chart-box"><h3>콘텐츠 유형별 평균 화제성</h3>' + svgHBars(typeRows, '', 100, true) + '</div>' +
-        '<div class="chart-box"><h3>주제 태그별 평균 화제성</h3>' + svgHBars(tagRows, '', 100, true) + '</div>' +
+        '<div class="chart-box"><h3>콘텐츠 유형별 평균 화제성</h3>' + svgHBars(typeRows, '', 100) + '</div>' +
+        '<div class="chart-box"><h3>주제 태그별 평균 화제성</h3>' + svgHBars(tagRows, '', 100) + '</div>' +
         '</div>';
       html += '<details style="margin-top:14px"><summary class="mini" style="cursor:pointer">화제성 점수 산식</summary>' +
         '<p class="hint">저장율 40% + 공유율 25% + 참여율 20% + 조회 규모 15%. 각 항목은 목표치(저장율 5%, 공유율 2%, 참여율 8%, 조회 10만)에서 1로 수렴하도록 정규화한 뒤 100점 만점으로 환산합니다. 절대 조회수보다 도달 대비 반응을 보기 위한 점수입니다.</p></details>';
@@ -792,7 +798,10 @@
     var trends = state.trends.slice().sort(function (a, b) {
       return metrics(b).score - metrics(a).score;
     });
-    var sel = trends[0] ? trends[0].id : '';
+    var g = state.ui.gen || {};
+    var sel = g.trendId || (trends[0] ? trends[0].id : '');
+    var gcat = g.category || '';
+    var gkw = g.keyword || '';
 
     html += '<div class="panel"><div class="sec-head"><h2>기준 트렌드</h2><span class="sub">화제성 순으로 정렬</span></div>' +
       '<form id="genForm" class="grid-form" autocomplete="off">' +
@@ -800,11 +809,11 @@
         return '<option value="' + esc(t.id) + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(cut(t.title, 30)) + ' · ' + metrics(t).score.toFixed(0) + '점</option>';
       }).join('') + '</select></div>' +
       '<div class="field c2"><label>분류 우선</label><select name="category"><option value="">전체 분류</option>' + CATEGORIES.map(function (c) {
-        return '<option value="' + c.id + '">' + esc(c.label) + '</option>';
+        return '<option value="' + c.id + '"' + (gcat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>';
       }).join('') + '</select></div>' +
       '<div class="field c1" style="justify-content:flex-end"><button type="submit" class="btn primary" style="width:100%">기획안 생성</button></div>' +
       '<div class="field c6"><label>매칭 키워드 (비우면 트렌드 태그·제목에서 추출)</label>' +
-      '<input type="text" name="keyword" placeholder="예: 수면, 루틴, 향" value=""></div>' +
+      '<input type="text" name="keyword" placeholder="예: 수면, 루틴, 향" value="' + esc(gkw) + '"></div>' +
       '</form>' +
       '<p class="hint">보유 영상의 키워드·분류·활용 가치를 트렌드와 대조해 장면을 고르고, 그 장면으로 제목·후킹·스토리라인 초안을 만듭니다. 초안은 04에서 직접 고치면 됩니다.</p></div>';
 
@@ -881,7 +890,7 @@
         if (String(v.title || '').toLowerCase().indexOf(t) !== -1) score += w * 2;
         if ((String(v.summary || '') + ' ' + String(v.sceneNote || '')).toLowerCase().indexOf(t) !== -1) score += w;
       });
-      if (category) score += (v.category === category ? 8 : -2);
+      if (category) score += (v.category === category ? 14 : -6);
       var gradeW = v.valueGrade === 'S' ? 4 : v.valueGrade === 'A' ? 3 : 1;
       score += gradeW;
       if (v.category === cat) score += 2;
@@ -890,7 +899,13 @@
       return { v: v, score: score };
     }).sort(function (a, b) { return b.score - a.score; });
 
-    var picked = scored.slice(0, 4).filter(function (x) { return x.score > 0; }).map(function (x) { return x.v; });
+    var picked = [];
+    if (category) {
+      scored.forEach(function (x) { if (picked.length < 3 && x.v.category === category) picked.push(x.v); });
+    }
+    scored.forEach(function (x) {
+      if (picked.length < 3 && picked.indexOf(x.v) === -1 && x.score > 0) picked.push(x.v);
+    });
     if (!picked.length) picked = scored.slice(0, 3).map(function (x) { return x.v; });
 
     var catObj = catById(cat);
@@ -899,8 +914,8 @@
 
     var titles = [
       mainKw + ', ' + catObj.scene,
-      trendKw + '에서 ' + mainKw + '까지',
-      catObj.scene + ' — ' + mainKw
+      catObj.alt || catObj.scene,
+      catObj.scene
     ].map(function (s) { return s.replace(/\s+/g, ' ').trim(); });
     var uniq = [];
     titles.forEach(function (t) { if (uniq.indexOf(t) === -1) uniq.push(t); });
@@ -1045,9 +1060,9 @@
     /* 장면 */
     html += '<div class="panel"><div class="sec-head"><h2>장면 구성</h2><span class="sub">순서 · 구간 · 멘트</span></div>';
     html += '<div class="scene-edit mini" style="border-bottom:0;padding-bottom:4px"><span></span><span>영상</span><span>시작(초)</span><span>끝(초)</span><span>멘트</span><span></span></div>';
-    (p.scenes || []).forEach(function (s, i) {
+    html += (p.scenes || []).map(function (s, i) {
       var v = vids[s.videoId] || {};
-      html += '<div class="scene-edit">' +
+      return '<div class="scene-edit">' +
         '<span class="mini">' + (i + 1) + '</span>' +
         '<div><div class="mini" style="color:var(--ink-2)">' + esc(cut(v.title || '영상 없음', 24)) + '</div>' +
         '<div class="mini">' + esc(mmss(v.durationSec || 0)) + ' · ' + esc(catById(v.category).label) + '</div></div>' +
@@ -1884,7 +1899,12 @@
     var form = q('#genForm');
     if (!form) return;
     var fd = new FormData(form);
-    var draft = buildDraft(fd.get('trendId'), String(fd.get('keyword') || '').trim(), fd.get('category') || '');
+    state.ui.gen = {
+      trendId: fd.get('trendId'),
+      category: fd.get('category') || '',
+      keyword: String(fd.get('keyword') || '').trim()
+    };
+    var draft = buildDraft(fd.get('trendId'), state.ui.gen.keyword, state.ui.gen.category);
     if (!draft) return;
     state.draft = draft;
     save();
