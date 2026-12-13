@@ -368,11 +368,11 @@ svg.chart .ct-line{fill:none;stroke:var(--teal);stroke-width:1.6}
 /* responsive */
 @media (max-width:1080px){
   .app{grid-template-columns:1fr}
-  .side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:30}
+  .side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:30;min-width:0}
   .brand{padding:0;flex:0 0 auto;order:1}
   .mark{width:28px;height:32px;flex-basis:28px;font-size:16px}
-  .nav{flex-direction:row;gap:2px;flex:1 1 100%;order:3;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
-  .navitem{border-left:0;border-bottom:2px solid transparent;padding:8px 10px;flex:0 0 auto}
+  .nav{flex-direction:row;gap:2px;flex:1 1 100%;order:3;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding-top:6px;margin-top:2px;min-width:0}
+  .navitem{border-left:0;border-bottom:2px solid transparent;padding:8px 10px;flex:0 0 auto;width:auto}
   .navitem.on{border-left:0;border-bottom-color:var(--teal);background:transparent}
   .navitem span{font-size:12px;white-space:nowrap}
   .navitem em{display:none}
